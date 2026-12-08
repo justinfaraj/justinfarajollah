@@ -329,13 +329,10 @@ a.text-link:focus-visible,
 }
 .body-text:last-child { margin-bottom: 0; }
 
-/* ---------- STORY: hero + about with the pinned portrait ----------
-   One two-column grid wraps BOTH the hero and the about text. The portrait
-   column stretches the full height of the row, and the image inside it is
-   position: sticky, so it travels with you until the About text ends and
-   then scrolls away with the rest of the block.
-   Do not put overflow: hidden/auto on any ancestor of .photo-pin; that
-   silently disables sticky. */
+/* ---------- STORY: hero, then About with the portrait beside it ----------
+   One two-column grid: the hero spans both columns on the first row, and the
+   About text and the portrait share the second row (see the desktop block
+   under .photo-pin). The portrait does not move with the page. */
 
 .story {
   max-width: 76rem;
@@ -391,6 +388,15 @@ a.text-link:focus-visible,
   padding: 4rem 0 6rem;
   border-top: 1px solid var(--rule);
 }
+/* small label above "Hi, I'm Justin", in the style of the contact page's labels */
+.about-label {
+  margin: 0 0 0.75rem;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
 
 .story-photo {
   /* The grid uses align-items: start, so this cell must opt back in to
@@ -406,11 +412,19 @@ a.text-link:focus-visible,
    when the About section ends the same edge lands on the top of the next
    band. */
 .photo-pin {
-  position: sticky;
-  top: calc(100svh - var(--photo));
+  position: relative;                /* not pinned: it stays beside the About text */
   width: var(--photo);
   height: var(--photo);
   margin: 0 auto;
+}
+
+/* Desktop: the hero takes the full width on its own row; the portrait sits
+   only beside the About text, its flat bottom edge on the next band. */
+@media (min-width: 861px) {
+  .story-text { display: contents; }
+  .hero { grid-column: 1 / -1; grid-row: 1; }
+  .about { grid-column: 1; grid-row: 2; }
+  .story-photo { grid-column: 2; grid-row: 2; align-self: end; }
 }
 
 /* A faint glow behind the portrait, in the shape of the portrait: a soft
@@ -1467,8 +1481,8 @@ html:not(.js) .sms-btn { display: none; }
      on a line instead of floating. */
   .story-text { display: contents; }
   .hero { order: 1; min-height: 0; padding: 2.25rem 0 1.5rem; }
-  .story-photo { order: 2; }
-  .about { order: 3; padding: 3rem 0 4rem; }
+  .about { order: 2; padding: 3rem 0 1.5rem; }
+  .story-photo { order: 3; }
   .photo-pin {
     position: relative;              /* not pinned; relative only so the glow has something to sit in */
     top: auto;
@@ -1699,10 +1713,9 @@ html:not(.anim) .home .nav-brand { visibility: visible; }
   .anim .home .topnav-inner > nav { display: none; }
   .anim .home .topnav-inner { gap: 0; }
 
-  /* hero plus photo fill the screen exactly: the photo is a square, so the
-     hero takes whatever height is left over */
+  /* the hero fills the first screen on its own (the photo now sits with About) */
   .anim .home .hero {
-    min-height: calc(100svh - var(--mphoto));
+    min-height: 100svh;
     padding-top: 4.75rem;
   }
 }
