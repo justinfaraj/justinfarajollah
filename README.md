@@ -1,4 +1,4 @@
-# justinfarajollah.com
+# wehandle.dev
 
 Hand-written static site: `index.html`, `contact.html`, `404.html`, `styles.css`, `script.js`. No build step.
 

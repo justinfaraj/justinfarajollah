@@ -11,7 +11,7 @@
   var EMAIL_BODY = "Hey Justin,\r\n\r\nI'm looking to build a site. Can we chat?";
 
   function number() { return ['+1', '516', '729', '4010'].join(''); }
-  function address() { return ['hello', '@', 'justinfarajollah', '.com'].join(''); }
+  function address() { return ['justin', '@', 'wehandle', '.dev'].join(''); }
 
   function openText(e) {
     e.preventDefault();
@@ -253,7 +253,7 @@
   var words = float.querySelectorAll('.nf-word');
   var spans = h1.querySelectorAll('.nm');
   var brandText = brand.firstChild;
-  var ends = [[0, 6], [7, 17]];                 // "Justin" and "Farajollah" in "Justin Farajollah"
+  var ends = [[0, 2], [2, 8]];                  // "We" and "Handle" in "WeHandle"
   var phone = window.matchMedia('(max-width: 860px)');
   var scrollDriven = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()'));
   var geo = null;
@@ -311,7 +311,7 @@
       });
     }
     root.classList.remove('dock-measuring');
-    // on one line, "Farajollah" starts this far right of "Justin" (in hero-size units)
+    // on one line, "Handle" starts this far right of "We" (in hero-size units)
     next.words[1].adj = (next.words[1].fx - next.words[0].fx) / next.words[1].k;
     // how far you scroll while the name travels; a short hero still gets a gentle animation
     next.D = Math.max(phone.matches ? 120 : 60, next.words[0].sy - next.words[0].fy);
@@ -327,8 +327,8 @@
     for (var i = 0; i < words.length; i++) {
       var g = geo.words[i];
       var sc = 1 + (g.k - 1) * e;
-      // "Farajollah" slides right first, along its own line, aiming for the spot
-      // just after wherever "Justin" currently ends (at the current size), and
+      // "Handle" slides right first, along its own line, aiming for the spot
+      // just after wherever "We" currently ends (at the current size), and
       // only then rises up beside it, so the two words never pass through each other
       var ex = i === 1 ? smooth(clamp01(p / 0.55)) : e;
       var ey = i === 1 ? smooth(clamp01((p - 0.25) / 0.75)) : e;
