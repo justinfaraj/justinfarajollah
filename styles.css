@@ -1754,8 +1754,7 @@ html:not(.anim) .home .nav-brand { visibility: visible; }
   animation-range: 0px var(--dock-d), normal;
 }
 .sd .home .nav-brand {
-  visibility: visible;
-  pointer-events: none;          /* invisible until docked; it is only a stand-in for the heading */
+  visibility: visible;            /* invisible until docked (dock-show); clicking it scrolls to the top */
   animation: dock-show linear both;
   animation-timeline: scroll(root block);
   animation-range: 0px var(--dock-d);

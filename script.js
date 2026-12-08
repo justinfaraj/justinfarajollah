@@ -1260,3 +1260,16 @@
 
   list.classList.add('is-ready');
 })();
+
+// Home page: the WeHandle name in the top bar scrolls back to the top instead
+// of reloading the page (html's scroll-behavior makes it smooth, or instant
+// with reduced motion). On other pages it stays an ordinary link home.
+(function () {
+  var brand = document.querySelector('.home .nav-brand');
+  if (!brand) return;
+  brand.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    window.scrollTo({ top: 0 });
+  });
+})();
