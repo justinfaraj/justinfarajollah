@@ -273,6 +273,11 @@ a.text-link:focus-visible,
   gap: 1.5rem;
 }
 
+/* The wordmark "WeHandle.": "We" in a lighter navy (a colour, not opacity,
+   so the entrance fade-ins can't reset it), "Handle." in full ink. */
+.wm-we,
+.name-float .nf-word.wm-we { color: rgba(var(--ink-rgb), 0.6); }
+
 .nav-brand {
   white-space: nowrap;
   font-family: var(--serif);
@@ -1665,6 +1670,7 @@ html:not(.anim) .home .nav-brand { visibility: visible; }
    hidden) so it keeps its place in the layout and stays readable by AT */
 .name-morph .name-float { display: block; }
 .name-morph .hero-name { color: transparent; }
+.name-morph .hero-name .wm-we { color: transparent; }   /* its own colour would show through */
 
 /* The moment the name reaches the nav, hand over to the real nav text: the
    moving overlay is a floating layer that browsers draw slightly softer, and

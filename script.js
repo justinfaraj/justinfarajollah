@@ -252,8 +252,10 @@
   var root = document.documentElement;
   var words = float.querySelectorAll('.nf-word');
   var spans = h1.querySelectorAll('.nm');
-  var brandText = brand.firstChild;
-  var ends = [[0, 2], [2, 8]];                  // "We" and "Handle" in "WeHandle"
+  // the bar's wordmark is <span class="wm-we">We</span>Handle.: two text nodes
+  var brandWe = brand.firstChild.firstChild;
+  var brandHandle = brand.lastChild;
+  var ends = [[brandWe, 0, 2], [brandHandle, 0, 7]];   // "We" and "Handle." in the bar
   var phone = window.matchMedia('(max-width: 860px)');
   var scrollDriven = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()'));
   var geo = null;
@@ -280,7 +282,9 @@
     if (!phone.matches) return;
     var bar = brand.parentNode;
     var avail = bar.clientWidth * 2 / 3;
-    var natural = textRect(brandText, 0, brandText.length).width;
+    var all = document.createRange();
+    all.selectNodeContents(brand);
+    var natural = all.getBoundingClientRect().width;
     var size = parseFloat(getComputedStyle(brand).fontSize) * avail / natural;
     // capped so the bar stays slim on wide phones (landscape) and tablets
     size = Math.min(size, 56);
@@ -302,7 +306,7 @@
       words[i].style.letterSpacing = cs.letterSpacing;
       var ink = textRect(words[i].firstChild, 0, words[i].textContent.length);   // text box inside its element
       var s = textRect(spans[i].firstChild, 0, spans[i].textContent.length);     // where it starts (hero)
-      var f = textRect(brandText, ends[i][0], ends[i][1]);                       // where it ends (bar)
+      var f = textRect(ends[i][0], ends[i][1], ends[i][2]);                       // where it ends (bar)
       next.words.push({
         sx: s.left, sy: s.top + sy,       // start: left in viewport, top in document
         fx: f.left, fy: f.top,            // end: viewport (the bar is pinned)
