@@ -2,12 +2,12 @@
 
 > WeHandle is Justin Farajollah's web studio. It builds websites for small businesses.
 
-Justin is a student at Indiana University's Kelley School of Business. He designs, builds and launches websites for small businesses, and also takes on smaller one-off projects such as SEO, AI search optimization and logo design.
+Justin is a finance student at Indiana University. He designs, builds and launches websites for small businesses, and also takes on smaller one-off projects such as SEO, AI search optimization and logo design.
 
 ## Pages
 
 - [Home](https://wehandle.dev/): Who Justin is, his recent work, what he does and how a project works
-- [Contact](https://wehandle.dev/contact): Book a chat, send a text or write an email
+- [Contact](https://wehandle.dev/contact): Book a chat, send a text, or write an email
 
 ## Recent work
 

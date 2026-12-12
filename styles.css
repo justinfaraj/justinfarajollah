@@ -395,11 +395,10 @@ a.text-link:focus-visible,
 }
 /* small label above "Hi, I'm Justin", in the style of the contact page's labels */
 .about-label {
-  margin: 0 0 0.75rem;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: .3em;
-  text-transform: uppercase;
+  margin: 0 0 0.5rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.15rem, 1.6vw, 1.35rem);
   color: var(--ink-soft);
 }
 
@@ -512,7 +511,7 @@ a.text-link:focus-visible,
 .service-card h3 {
   font-family: var(--serif);
   font-weight: 400;
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   margin: 0 0 0.5rem;
 }
 .service-card p {
@@ -609,7 +608,7 @@ a.text-link:focus-visible,
   padding: 6cqw;
 }
 .deal-card h3 {
-  font-size: 7cqw;
+  font-size: 8cqw;
   line-height: 1.05;
   letter-spacing: -0.01em;
   margin: 0;

@@ -320,7 +320,7 @@
   var tracksScroll = document.body.classList.contains('home');   // other pages have a fixed (or no) current item
   var SIDE_HREF = {            // a section's data-label -> the href of its item
     Home: '#home', About: '#about', Work: '#work',
-    Services: '#services', Process: '#process', FAQ: '#faq'
+    'What I do': '#services', 'How it works': '#process', FAQ: '#faq'
   };
 
   // The closing band has no item of its own ("Contact" in the index is a link
