@@ -117,8 +117,8 @@
 // curl, so each card is one plain element moved only by transform. The section
 // pins for a few screens; each card rises from the lower corner on its side,
 // turned nearly edge on and filled with light, untwists into its cell and the
-// light drains from it as the next one lands. The navy background never
-// changes. Only transform and opacity change every frame (plus the light's
+// light drains from it as the next one lands. The background is the page's
+// own and never changes. Only transform and opacity change every frame (plus the light's
 // mask while a card is in the air), and nothing runs unless the page is
 // scrolling. Without JS, or
 // with reduced motion (no html.anim), the ordinary card grid stays.
@@ -166,7 +166,7 @@
   pane.appendChild(stage);
   sec.textContent = '';
   sec.appendChild(pane);
-  sec.classList.add('deal', 'section-ink');
+  sec.classList.add('deal');
 
   var n = cards.length;
   var P = -1, W = 0, H = 0, overflow = 0;

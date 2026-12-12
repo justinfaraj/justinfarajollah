@@ -526,19 +526,19 @@ a.text-link:focus-visible,
    the plain .service-grid above is what shows. */
 
 .section.deal {
-  --deal-tint: #3A5BA0;          /* the light the cards fill with in flight */
-  --deal-card: #FFFFFF;          /* a landed card */
-  --deal-card-ink: #0E1A33;
-  --deal-card-mute: rgba(14, 26, 51, 0.72);
+  /* the page's own colours, so it follows light and dark like the rest of the
+     site: the page background, the cream (stone) cards of the plain grid, and
+     the cards fill with navy while they fly */
+  --deal-tint: #0E1A33;
+  --deal-card: var(--stone);
+  --deal-card-ink: var(--ink);
+  --deal-card-mute: var(--ink-soft);
   position: relative;
   padding: 0;
-  background: var(--band-bg);
+  background: var(--white);
 }
-[data-theme="dark"] .section.deal {
-  --deal-card: #0F182B;
-  --deal-card-ink: #E8ECF4;
-  --deal-card-mute: rgba(232, 236, 244, 0.72);
-}
+/* dark mode: navy would vanish into the dark page, so the cards fly in a lighter navy-blue */
+[data-theme="dark"] .section.deal { --deal-tint: #3A5BA0; }
 
 .deal-pane {
   position: sticky;
@@ -546,8 +546,8 @@ a.text-link:focus-visible,
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-  background: var(--band-bg);
-  color: var(--band-fg);
+  background: var(--white);
+  color: var(--ink);
 }
 
 /* the heading and intro line, centred on the band, lifting away as the first card comes up */
@@ -564,12 +564,12 @@ a.text-link:focus-visible,
   will-change: transform, opacity;
 }
 .deal-intro .section-heading {
-  color: var(--band-fg);
+  color: var(--ink);
   font-size: clamp(2.6rem, 6vw, 4.5rem);
   margin-bottom: 1rem;
 }
 .deal-intro .section-lede {
-  color: color-mix(in srgb, var(--band-fg) 70%, transparent);
+  color: var(--ink-soft);
   margin-bottom: 0;
 }
 
