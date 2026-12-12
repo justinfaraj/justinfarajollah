@@ -117,10 +117,10 @@
 // curl, so each card is one plain element moved only by transform. The section
 // pins for a few screens; each card rises from the lower corner on its side,
 // turned nearly edge on and filled with light, untwists into its cell and the
-// light drains from it as the next one lands. A soft light behind the grid
-// grows as they land and follows the pointer. Only transform and opacity change
-// every frame (plus the light's mask while a card is in the air), and nothing
-// runs unless the page is scrolling or the pointer is moving. Without JS, or
+// light drains from it as the next one lands. The navy background never
+// changes. Only transform and opacity change every frame (plus the light's
+// mask while a card is in the air), and nothing runs unless the page is
+// scrolling. Without JS, or
 // with reduced motion (no html.anim), the ordinary card grid stays.
 (function () {
   var root = document.documentElement;
@@ -140,14 +140,10 @@
 
   function el(tag, cls) { var e = document.createElement(tag); e.className = cls; return e; }
 
-  // build the pinned screen: band, bloom, fade at the foot, light, intro, cards
+  // build the pinned screen: the intro, then the cards, on a plain navy band
   var pane = el('div', 'deal-pane');
-  var bloom = el('div', 'deal-bloom');
-  var foot = el('div', 'deal-foot');
-  var light = el('div', 'deal-light');
   var intro = el('div', 'deal-intro');
   var stage = el('div', 'deal-stage');
-  [bloom, foot, light].forEach(function (e) { e.setAttribute('aria-hidden', 'true'); });
   intro.appendChild(heading);
   if (lede) intro.appendChild(lede);
   var tints = [], shades = [];
@@ -166,9 +162,6 @@
     tints.push(tint);
     shades.push(shade);
   });
-  pane.appendChild(bloom);
-  pane.appendChild(foot);
-  pane.appendChild(light);
   pane.appendChild(intro);
   pane.appendChild(stage);
   sec.textContent = '';
@@ -177,8 +170,7 @@
 
   var n = cards.length;
   var P = -1, W = 0, H = 0, overflow = 0;
-  var size = { w: 0, h: 0 }, grid = [], side = [], box = { y: 0, h: 0 };
-  var glow = { x: 0, y: 0, tx: 0, ty: 0 };
+  var size = { w: 0, h: 0 }, grid = [], side = [];
   var running = false, visible = true, raf = 0, then = 0;
 
   function clamp(v, a, b) { a = a === undefined ? 0 : a; b = b === undefined ? 1 : b; return Math.min(b, Math.max(a, v)); }
@@ -208,7 +200,6 @@
       var r = Math.floor(i / cols), c = i % cols;
       return { x: -totalW / 2 + c * (w + gap) + w / 2, y: top + r * (size.h + gap) + size.h / 2 };
     });
-    box = { y: top, h: totalH };
     cards.forEach(function (card) {
       card.style.width = w + 'px';
       card.style.height = size.h + 'px';
@@ -233,7 +224,6 @@
     var pt = clamp((P - (START + FLIGHT * 0.8)) / (0.95 - (START + FLIGHT * 0.8)));
     var pan = overflow * smooth(pt);
 
-    var landed = 0;
     for (var i = 0; i < n; i++) {
       var card = cards[i];
       var gx = grid[i].x, gy = grid[i].y - pan, s = side[i];
@@ -267,26 +257,12 @@
         var f = fill.toFixed(3);
         if (tint._f !== f) { tint._f = f; tint.style.setProperty('--fill', f); }
       }
-      landed += smooth(clamp((t - 0.6) / 0.4)) / n;
     }
 
     // the intro lifts and fades as the first card comes up
     intro.style.opacity = clamp(1 - (P - 0.01) * 11).toFixed(3);
     intro.style.transform = 'translate3d(0,' + (clamp(P - 0.01, 0, 0.1) * -0.6 * H).toFixed(1) + 'px,0)';
-    // the bloom rises and the foot fades to the next section as the cards land
-    bloom.style.opacity = (0.08 + landed * 0.92).toFixed(3);
-    bloom.style.transform = 'translate3d(0,' + ((1 - landed) * 0.18 * H).toFixed(1) + 'px,0)';
-    foot.style.opacity = clamp((landed - 0.6) * 2.5).toFixed(3);
-
-    // the light behind the grid follows the pointer, resting in the middle of the grid when it's away
-    var k = 1 - Math.exp(-dt * 6);
-    glow.x += (glow.tx - glow.x) * k;
-    glow.y += (glow.ty - glow.y) * k;
-    light.style.opacity = landed.toFixed(3);
-    light.style.transform = 'translate3d(' + (W / 2 + glow.x).toFixed(1) + 'px,' + (H / 2 + glow.y).toFixed(1) + 'px,0) translate(-50%,-50%)';
-
-    var moving = Math.abs(target - P) > 1e-4 || Math.abs(glow.tx - glow.x) + Math.abs(glow.ty - glow.y) > 0.5;
-    if (visible && moving) raf = requestAnimationFrame(frame);
+    if (visible && Math.abs(target - P) > 1e-4) raf = requestAnimationFrame(frame);
     else running = false;
   }
 
@@ -311,18 +287,6 @@
   } else {
     window.addEventListener('resize', function () { layout(); wake(); });
   }
-
-  function rest() { glow.tx = 0; glow.ty = box.y + box.h / 2; wake(); }
-  pane.addEventListener('pointermove', function (e) {
-    if (e.pointerType === 'touch') return;
-    var b = pane.getBoundingClientRect();
-    glow.tx = e.clientX - b.left - b.width / 2;
-    glow.ty = e.clientY - b.top - b.height / 2;
-    wake();
-  });
-  pane.addEventListener('pointerleave', rest);
-  rest();
-  glow.x = glow.tx; glow.y = glow.ty;
   wake();
 })();
 

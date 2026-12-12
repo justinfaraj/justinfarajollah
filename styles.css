@@ -550,48 +550,6 @@ a.text-link:focus-visible,
   color: var(--band-fg);
 }
 
-/* a soft navy-blue bloom that rises from below as the cards land */
-.deal-bloom {
-  position: absolute;
-  left: -20%;
-  right: -20%;
-  bottom: 0;
-  height: 110svh;
-  opacity: 0.08;
-  pointer-events: none;
-  will-change: transform, opacity;
-  background: radial-gradient(55% 62% at 50% 100%,
-    #E6ECF8 0%, #A9BBE0 16%, #6F8CC8 32%, #3A5BA0 46%, #23396B 64%, #15234A 82%, transparent 96%);
-}
-/* the foot fades into the next section once they're all down */
-.deal-foot {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 24svh;
-  opacity: 0;
-  pointer-events: none;
-  will-change: opacity;
-  background: linear-gradient(180deg, transparent 0%, var(--stone) 100%);
-}
-/* the light behind the grid: a fixed round glow, moved (never redrawn) to follow the pointer */
-.deal-light {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 68vmax;
-  height: 68vmax;
-  border-radius: 50%;
-  opacity: 0;
-  pointer-events: none;
-  will-change: transform, opacity;
-  background: radial-gradient(closest-side,
-    color-mix(in srgb, var(--deal-tint) 85%, white) 0%,
-    color-mix(in srgb, var(--deal-tint) 45%, transparent) 55%,
-    transparent 100%);
-}
-
 /* the heading and intro line, centred on the band, lifting away as the first card comes up */
 .deal-intro {
   position: absolute;
