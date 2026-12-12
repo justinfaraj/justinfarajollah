@@ -112,6 +112,220 @@
   });
 })();
 
+// Home page, "What I do": the cards are dealt into a grid as you scroll.
+// Adapted from a 21st.dev React component ("card-deal"), without its paper
+// curl, so each card is one plain element moved only by transform. The section
+// pins for a few screens; each card rises from the lower corner on its side,
+// turned nearly edge on and filled with light, untwists into its cell and the
+// light drains from it as the next one lands. A soft light behind the grid
+// grows as they land and follows the pointer. Only transform and opacity change
+// every frame (plus the light's mask while a card is in the air), and nothing
+// runs unless the page is scrolling or the pointer is moving. Without JS, or
+// with reduced motion (no html.anim), the ordinary card grid stays.
+(function () {
+  var root = document.documentElement;
+  var sec = document.getElementById('services');
+  if (!sec || !root.classList.contains('anim') || !window.requestAnimationFrame) return;
+
+  var LENGTH = 3.2;        // section height, in screens (more is slower)
+  var COLUMNS = 2;
+  var ASPECT = 0.6;        // card height as a share of its width (phones: PHONE_ASPECT)
+  var PHONE_ASPECT = 0.72;
+  var HEADROOM = 0.16, FOOTROOM = 0.12;   // share of the screen kept free above and below the grid
+
+  var cards = Array.prototype.slice.call(sec.querySelectorAll('.service-card'));
+  var heading = sec.querySelector('.section-heading');
+  var lede = sec.querySelector('.section-lede');
+  if (!cards.length || !heading) return;
+
+  function el(tag, cls) { var e = document.createElement(tag); e.className = cls; return e; }
+
+  // build the pinned screen: band, bloom, fade at the foot, light, intro, cards
+  var pane = el('div', 'deal-pane');
+  var bloom = el('div', 'deal-bloom');
+  var foot = el('div', 'deal-foot');
+  var light = el('div', 'deal-light');
+  var intro = el('div', 'deal-intro');
+  var stage = el('div', 'deal-stage');
+  [bloom, foot, light].forEach(function (e) { e.setAttribute('aria-hidden', 'true'); });
+  intro.appendChild(heading);
+  if (lede) intro.appendChild(lede);
+  var tints = [], shades = [];
+  cards.forEach(function (card) {
+    var face = el('div', 'deal-face');
+    while (card.firstChild) face.appendChild(card.firstChild);
+    var tint = face.cloneNode(true);
+    tint.className = 'deal-tint';
+    tint.setAttribute('aria-hidden', 'true');
+    var shade = el('span', 'deal-shade');
+    card.appendChild(face);
+    card.appendChild(tint);
+    card.appendChild(shade);
+    card.classList.add('deal-card');
+    stage.appendChild(card);
+    tints.push(tint);
+    shades.push(shade);
+  });
+  pane.appendChild(bloom);
+  pane.appendChild(foot);
+  pane.appendChild(light);
+  pane.appendChild(intro);
+  pane.appendChild(stage);
+  sec.textContent = '';
+  sec.appendChild(pane);
+  sec.classList.add('deal', 'section-ink');
+
+  var n = cards.length;
+  var P = -1, W = 0, H = 0, overflow = 0;
+  var size = { w: 0, h: 0 }, grid = [], side = [], box = { y: 0, h: 0 };
+  var glow = { x: 0, y: 0, tx: 0, ty: 0 };
+  var running = false, visible = true, raf = 0, then = 0;
+
+  function clamp(v, a, b) { a = a === undefined ? 0 : a; b = b === undefined ? 1 : b; return Math.min(b, Math.max(a, v)); }
+  function smooth(t) { return t * t * (3 - 2 * t); }
+
+  function layout() {
+    W = pane.clientWidth;
+    H = pane.clientHeight;
+    var phone = W < 640;
+    var cols = phone ? 1 : Math.min(COLUMNS, n);
+    var rows = Math.ceil(n / cols);
+    var aspect = phone ? PHONE_ASPECT : ASPECT;
+    var gap = phone ? 14 : Math.min(22, Math.max(12, W * 0.014));
+    var availW = Math.min(W * 0.9, 1100);
+    var availH = H * (1 - HEADROOM - FOOTROOM);
+    var w = phone
+      ? Math.min(availW, 520)
+      : Math.min((availW - gap * (cols - 1)) / cols, (availH - gap * (rows - 1)) / rows / aspect);
+    size = { w: w, h: w * aspect };
+    var totalW = cols * w + (cols - 1) * gap;
+    var totalH = rows * size.h + (rows - 1) * gap;
+    overflow = Math.max(0, totalH - availH);
+    var top = H * HEADROOM + Math.max(0, (availH - totalH) / 2) - H / 2;
+    // left half of the grid rises from the lower left, the rest from the lower right; one column takes turns
+    side = cards.map(function (_, i) { return cols === 1 ? (i % 2 ? 1 : -1) : (i % cols < cols / 2 ? -1 : 1); });
+    grid = cards.map(function (_, i) {
+      var r = Math.floor(i / cols), c = i % cols;
+      return { x: -totalW / 2 + c * (w + gap) + w / 2, y: top + r * (size.h + gap) + size.h / 2 };
+    });
+    box = { y: top, h: totalH };
+    cards.forEach(function (card) {
+      card.style.width = w + 'px';
+      card.style.height = size.h + 'px';
+      card.style.margin = (-size.h / 2) + 'px 0 0 ' + (-w / 2) + 'px';
+    });
+    pane.style.perspective = Math.max(900, W * 1.1) + 'px';
+    sec.style.height = 'calc(' + LENGTH + ' * 100vh + ' + Math.round(overflow * 1.6) + 'px)';
+    sec.style.height = 'calc(' + LENGTH + ' * 100svh + ' + Math.round(overflow * 1.6) + 'px)';
+  }
+
+  function frame(now) {
+    var dt = Math.min(0.05, (now - then) / 1000);
+    then = now;
+    var rect = sec.getBoundingClientRect();
+    var target = clamp(-rect.top / Math.max(1, rect.height - H));
+    P = P < 0 ? target : P + (target - P) * (1 - Math.exp(-dt * 7));
+
+    // each card starts STEP after the last and takes FLIGHT to land, so two are usually in the air
+    var START = 0.04;
+    var FLIGHT = n > 1 ? (0.8 - START) / (1 + (n - 1) * 0.32) : 0.76;
+    var STEP = FLIGHT * 0.32;
+    var pt = clamp((P - (START + FLIGHT * 0.8)) / (0.95 - (START + FLIGHT * 0.8)));
+    var pan = overflow * smooth(pt);
+
+    var landed = 0;
+    for (var i = 0; i < n; i++) {
+      var card = cards[i];
+      var gx = grid[i].x, gy = grid[i].y - pan, s = side[i];
+      var run = (P - START - i * STEP) / FLIGHT;
+      var t = clamp(run);
+      var e = 1 - Math.pow(1 - t, 1.45);
+      var u = 1 - e;
+      var fx = gx + s * W * 0.2, fy = H / 2 + size.h * 0.75 + H * 0.08;
+      var vx = gx + s * W * 0.03, vy = gy + H * 0.3;
+      var x = u * u * fx + 2 * u * e * vx + e * e * gx;
+      var y = u * u * fy + 2 * u * e * vy + e * e * gy;
+      var z = Math.sin(Math.PI * t) * 140;
+      var v = Math.pow(1 - t, 1.5);
+      var rx = 28 * v;
+      var ry = -s * 62 * Math.pow(v, 1.3);
+      var rz = -s * 58 * Math.pow(v, 1.2);
+      card.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z.toFixed(1) + 'px) rotateX(' +
+        rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg)';
+      card.style.opacity = t <= 0 ? '0' : '1';      // opacity, not visibility, so screen readers always have the text
+
+      var face = Math.cos(ry * Math.PI / 180) * Math.cos(rx * Math.PI / 180);
+      shades[i].style.opacity = (0.35 * (1 - face * face)).toFixed(3);
+
+      // filled with the light from the top right as it rises, drained back a beat after it lands
+      var fill = smooth(clamp(t / 0.55)) * (1 - smooth(clamp((run - 0.95) / 0.4)));
+      var tint = tints[i];
+      if (fill <= 0.001) {
+        if (tint._on !== false) { tint.style.visibility = 'hidden'; tint._on = false; }
+      } else {
+        if (tint._on !== true) { tint.style.visibility = 'visible'; tint._on = true; }
+        var f = fill.toFixed(3);
+        if (tint._f !== f) { tint._f = f; tint.style.setProperty('--fill', f); }
+      }
+      landed += smooth(clamp((t - 0.6) / 0.4)) / n;
+    }
+
+    // the intro lifts and fades as the first card comes up
+    intro.style.opacity = clamp(1 - (P - 0.01) * 11).toFixed(3);
+    intro.style.transform = 'translate3d(0,' + (clamp(P - 0.01, 0, 0.1) * -0.6 * H).toFixed(1) + 'px,0)';
+    // the bloom rises and the foot fades to the next section as the cards land
+    bloom.style.opacity = (0.08 + landed * 0.92).toFixed(3);
+    bloom.style.transform = 'translate3d(0,' + ((1 - landed) * 0.18 * H).toFixed(1) + 'px,0)';
+    foot.style.opacity = clamp((landed - 0.6) * 2.5).toFixed(3);
+
+    // the light behind the grid follows the pointer, resting in the middle of the grid when it's away
+    var k = 1 - Math.exp(-dt * 6);
+    glow.x += (glow.tx - glow.x) * k;
+    glow.y += (glow.ty - glow.y) * k;
+    light.style.opacity = landed.toFixed(3);
+    light.style.transform = 'translate3d(' + (W / 2 + glow.x).toFixed(1) + 'px,' + (H / 2 + glow.y).toFixed(1) + 'px,0) translate(-50%,-50%)';
+
+    var moving = Math.abs(target - P) > 1e-4 || Math.abs(glow.tx - glow.x) + Math.abs(glow.ty - glow.y) > 0.5;
+    if (visible && moving) raf = requestAnimationFrame(frame);
+    else running = false;
+  }
+
+  function wake() {
+    if (running || !visible) return;
+    running = true;
+    then = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      wake();
+    }, { rootMargin: '100px' }).observe(sec);
+  }
+  window.addEventListener('scroll', wake, { passive: true });
+
+  layout();
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(function () { layout(); wake(); }).observe(pane);
+  } else {
+    window.addEventListener('resize', function () { layout(); wake(); });
+  }
+
+  function rest() { glow.tx = 0; glow.ty = box.y + box.h / 2; wake(); }
+  pane.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    var b = pane.getBoundingClientRect();
+    glow.tx = e.clientX - b.left - b.width / 2;
+    glow.ty = e.clientY - b.top - b.height / 2;
+    wake();
+  });
+  pane.addEventListener('pointerleave', rest);
+  rest();
+  glow.x = glow.tx; glow.y = glow.ty;
+  wake();
+})();
+
 // Vertical edge label (see styles.css): shows the name of the section that is
 // crossing the middle of the screen, and splits its colour at the exact pixel
 // where a navy band begins, so it is never unreadable.
@@ -430,7 +644,7 @@
   var groups = [
     '.about > *',
     '.section-heading-center, .section-lede',
-    '.service-card',
+    '.service-card:not(.deal-card)',
     '.step',
     '.steps-cta, .faq-list',
     '.cta-heading, .cta-section .btn'

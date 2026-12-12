@@ -521,6 +521,167 @@ a.text-link:focus-visible,
   color: var(--ink-soft);
 }
 
+/* ---------- WHAT I DO: cards dealt on scroll (script.js builds this) ----------
+   Only with JS and motion on: script.js turns #services into .deal. Without it,
+   the plain .service-grid above is what shows. */
+
+.section.deal {
+  --deal-tint: #3A5BA0;          /* the light the cards fill with in flight */
+  --deal-card: #FFFFFF;          /* a landed card */
+  --deal-card-ink: #0E1A33;
+  --deal-card-mute: rgba(14, 26, 51, 0.72);
+  position: relative;
+  padding: 0;
+  background: var(--band-bg);
+}
+[data-theme="dark"] .section.deal {
+  --deal-card: #0F182B;
+  --deal-card-ink: #E8ECF4;
+  --deal-card-mute: rgba(232, 236, 244, 0.72);
+}
+
+.deal-pane {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--band-bg);
+  color: var(--band-fg);
+}
+
+/* a soft navy-blue bloom that rises from below as the cards land */
+.deal-bloom {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: 0;
+  height: 110svh;
+  opacity: 0.08;
+  pointer-events: none;
+  will-change: transform, opacity;
+  background: radial-gradient(55% 62% at 50% 100%,
+    #E6ECF8 0%, #A9BBE0 16%, #6F8CC8 32%, #3A5BA0 46%, #23396B 64%, #15234A 82%, transparent 96%);
+}
+/* the foot fades into the next section once they're all down */
+.deal-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24svh;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  background: linear-gradient(180deg, transparent 0%, var(--stone) 100%);
+}
+/* the light behind the grid: a fixed round glow, moved (never redrawn) to follow the pointer */
+.deal-light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 68vmax;
+  height: 68vmax;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  background: radial-gradient(closest-side,
+    color-mix(in srgb, var(--deal-tint) 85%, white) 0%,
+    color-mix(in srgb, var(--deal-tint) 45%, transparent) 55%,
+    transparent 100%);
+}
+
+/* the heading and intro line, centred on the band, lifting away as the first card comes up */
+.deal-intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.5rem 6svh;
+  text-align: center;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.deal-intro .section-heading {
+  color: var(--band-fg);
+  font-size: clamp(2.6rem, 6vw, 4.5rem);
+  margin-bottom: 1rem;
+}
+.deal-intro .section-lede {
+  color: color-mix(in srgb, var(--band-fg) 70%, transparent);
+  margin-bottom: 0;
+}
+
+/* the cards fly from a point at the centre of the screen */
+.deal-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.service-card.deal-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--deal-card);
+  color: var(--deal-card-ink);
+  opacity: 0;
+  container-type: size;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.deal-card::before { display: none; }        /* no hover glow here: the cards don't take the pointer */
+.deal-card .deal-face,
+.deal-card .deal-tint {
+  position: absolute;
+  inset: 0;
+  z-index: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6cqw;
+}
+.deal-card h3 {
+  font-size: 7cqw;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.deal-card p {
+  max-width: 80%;
+  font-size: max(0.8125rem, 3.3cqw);
+  line-height: 1.4;
+  color: var(--deal-card-mute);
+}
+/* the same face filled with the light, shown through a soft round mask from the top right */
+.deal-card .deal-tint {
+  --fill: 0;
+  visibility: hidden;
+  background: var(--deal-tint);
+  color: #FFFFFF;
+  -webkit-mask-image: radial-gradient(circle at 100% 0%, #000 calc(var(--fill) * 150% - 40%), transparent calc(var(--fill) * 150%));
+  mask-image: radial-gradient(circle at 100% 0%, #000 calc(var(--fill) * 150% - 40%), transparent calc(var(--fill) * 150%));
+}
+.deal-card .deal-tint p { color: rgba(255, 255, 255, 0.78); }
+/* darkens the card while it's turned away from you */
+.deal-card .deal-shade {
+  position: absolute;
+  inset: 0;
+  z-index: auto;
+  background: #040A26;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* ---------- HOW IT WORKS ---------- */
 
 .steps {
