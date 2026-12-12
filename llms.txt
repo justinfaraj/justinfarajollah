@@ -12,5 +12,5 @@ Justin is a finance student at Indiana University. He designs, builds and launch
 ## Recent work
 
 - [Dr. Brianna Olamiju](https://docbrianna.com): Website for a medical and cosmetic dermatologist
-- [Eagle Point Coaching](https://eaglepointcoaching.co): Website for an executive coaching practice
+- [Green Office Solutions](https://green-office-site.vercel.app/): Website for an office technology company
 - [Ultimate AVI](https://ultimateavi.net): Website for a smart home and AV integrator
