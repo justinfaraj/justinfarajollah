@@ -76,8 +76,7 @@
   var n = items.length;
   if (n < 2) return;
   var STEP = 3800;              // ms between steps
-  var MOVE_MS = 1100;           // how long a step's move takes (matches --tk-move in styles.css)
-  var CURTAIN_MAX = 9;          // em: widest the left curtain gets
+  var CURTAIN = 2.6;            // em: clear -> frosted -> opaque happens within this, past the logo's edge
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var start = 0;
   var shown = [];
@@ -124,6 +123,7 @@
       s.it.classList.add('tk-jump');
       s.it.classList.remove('is-in');
       s.it.classList.remove('is-lead');
+      s.it.classList.remove('is-out');
       place(s.it, s.pos + (shift || 0));
     });
     if (arriving.length) {
@@ -143,11 +143,9 @@
       if (next.indexOf(it) >= 0) return;
       it.classList.remove('is-in');
       it.classList.add('is-lead');
-      if (animate) {
-        it.classList.add('is-out');
-        clearTimeout(it._out);
-        it._out = setTimeout(function () { it.classList.remove('is-out'); }, MOVE_MS);
-      }
+      // stays fully drawn: the curtain hides it letter by letter, and it
+      // ends up behind the opaque part (no fading the whole word at once)
+      if (animate) it.classList.add('is-out');
       place(it, -lead(it) - (shift || it.offsetWidth));
     });
     items.forEach(function (it) {
@@ -157,10 +155,10 @@
     // the row's own box spans the terms in view, so it can be hovered (to
     // pause) and its width eases along as terms come and go
     el.style.width = Math.ceil(x) + 'px';
-    // the curtain fills the space to the left of the row, up to CURTAIN_MAX
+    // the curtain: CURTAIN wide, starting at the row's left edge (the logo's)
     var em = parseFloat(getComputedStyle(el).fontSize);
-    var room = el.getBoundingClientRect().left - 4;
-    el.style.setProperty('--tk-curtain', Math.max(0, Math.min(room, CURTAIN_MAX * em)).toFixed(0) + 'px');
+    var room = el.getBoundingClientRect().left - 2;
+    el.style.setProperty('--tk-curtain', Math.max(0, Math.min(room, CURTAIN * em)).toFixed(0) + 'px');
 
     if (!animate) {
       void el.offsetWidth;

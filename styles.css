@@ -431,11 +431,12 @@ a.text-link:focus-visible,
 /* a term on its way out stays sharp: the curtain does the blurring */
 .js .tk-item.is-out { opacity: 1; filter: none; transition: transform var(--tk-move); }
 
-/* The left curtain: a frosted strip that ends where the row starts. A term
-   sliding out passes behind it and blurs, then fades into the page, the
-   further left it goes. The track is clipped at the curtain's far edge so
-   nothing reappears beyond it. script.js sets the width (--tk-curtain) to fit
-   the space to the left of the row. */
+/* The left curtain, lined up with the left edge of the logo: right of that
+   line the words are clear; just past it they go behind frosted glass, and a
+   little further the glass turns opaque (the page colour). Each letter is
+   affected only once it crosses the line, never the whole word at once. A
+   leaving term always ends a bullet's width past the line, so it finishes
+   fully hidden. The track is clipped at the curtain's far edge. */
 .tk-curtain { display: none; }
 .js .tk-track {
   position: absolute;
@@ -450,13 +451,14 @@ a.text-link:focus-visible,
   right: 100%;
   width: var(--tk-curtain, 7em);
   pointer-events: none;
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
-  /* the blur ramps in from the row's edge... */
-  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 35%);
-  mask-image: linear-gradient(to left, transparent 0, #000 35%);
-  /* ...and the page colour closes over it toward the far side */
-  background: linear-gradient(to left, rgba(var(--page-bg-rgb), 0) 20%, rgba(var(--page-bg-rgb), .75) 70%, var(--white) 100%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  /* frosted: the blur comes in over the first few pixels past the line... */
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 20%);
+  mask-image: linear-gradient(to left, transparent 0, #000 20%);
+  /* ...then the glass turns opaque, before a leaving term's last letter (which
+     stops a bullet's width, about 1.5em, past the line) */
+  background: linear-gradient(to left, rgba(var(--page-bg-rgb), 0) 15%, var(--white) 52%);
 }
 .js .tk-item.is-lead .tk-dot { opacity: 0; }
 .js .tk-item.tk-jump { transition: none; }
