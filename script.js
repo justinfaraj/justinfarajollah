@@ -236,8 +236,8 @@
   function place() {
     if (!hero || !nameEl) return;
     if (!wide.matches) {
-      // phones: centred, with its middle a little above halfway from the bottom of the
-      // ticker to the bottom of the first screen (the hero fills that screen
+      // phones: centred, with its middle halfway between the bottom of the
+      // ticker and the bottom of the first screen (the hero fills that screen
       // when motion is on; otherwise it simply follows in the column)
       hero.style.removeProperty('--hcta-x');
       var hh = hero.offsetHeight;
@@ -252,8 +252,7 @@
       var hr = hero.getBoundingClientRect();
       var tb = ticker.getBoundingClientRect().bottom - hr.top;   // ticker bottom, in the hero
       hh = hero.offsetHeight;
-      // its middle sits a little above halfway from the ticker to the screen's bottom
-      hero.style.setProperty('--hcta-y', Math.round(tb + (hh - tb) * 0.44 - cta.offsetHeight / 2) + 'px');
+      hero.style.setProperty('--hcta-y', Math.round((tb + hh) / 2 - cta.offsetHeight / 2) + 'px');
       return;
     }
     hero.classList.remove('hcta-placed');
@@ -707,8 +706,10 @@
 //     plays a short timed animation to the docked state, and scrolling back to the
 //     top plays it in reverse. It is not scrubbed, but it cannot lag.
 // Only transforms and opacity are ever animated; font sizes never are. Above the
-// top of the page (Safari's rubber-band bounce) the name moves down with the page
-// (followBounce) instead of staying pinned.
+// top of the page the moving copy is hidden and the real heading shows: the copy
+// is position: fixed, and Safari's bounce past the top moves the page but not
+// fixed things, so only the real heading (in the page) bounces with the words.
+// The two sit at exactly the same spot, so the handover can't be seen.
 (function () {
   var float = document.getElementById('name-float');
   var h1 = document.getElementById('hero-name');
@@ -731,6 +732,7 @@
   var keyframeSheet = null;
   var docked = false;                            // Engine B state
   var dockTimer = 0;
+  var restTimer = 0;
 
   function lerp(a, b, t) { return a + (b - a) * t; }
   function clamp01(v) { return Math.min(1, Math.max(0, v)); }
@@ -844,11 +846,17 @@
     var pz = pose(on ? 1 : 0);
     for (var i = 0; i < words.length; i++) words[i].style.transform = pz[i];
     if (navBg) navBg.style.opacity = on ? 1 : 0;
+    clearTimeout(restTimer);
     if (on) {
+      root.classList.remove('name-rest');      // the moving copy takes over before it moves
       if (instant) root.classList.add('name-docked');
       else dockTimer = setTimeout(function () { root.classList.add('name-docked'); }, 520);   // real nav text takes over once it has landed
     } else {
       root.classList.remove('name-docked');
+      // back at the top: once the copy has landed on the heading, the real
+      // heading takes over again
+      if (instant) root.classList.add('name-rest');
+      else restTimer = setTimeout(function () { root.classList.add('name-rest'); }, 560);
     }
     if (instant) { void float.offsetWidth; root.classList.remove('td-instant'); }
   }
@@ -860,6 +868,9 @@
       var y = window.scrollY;                    // negative while rubber-banding above the top: counts as "at the top"
       if (!docked && y > 10) setDocked(true, false);
       else if (docked && y < 2) setDocked(false, false);
+      // bouncing past the top while it flies home: hand over at once, so the
+      // page's own heading does the bounce
+      if (!docked && y < 0) { clearTimeout(restTimer); root.classList.add('name-rest'); }
     }, { passive: true });
   }
 
@@ -869,22 +880,6 @@
     measure();
     if (scrollDriven) buildScrollDriven();
     else setupTriggered();
-    // Safari's bounce past the top of the page drags the page down but not
-    // fixed things, and the moving name is fixed. While the page is pulled
-    // down (scrollY below 0), shift the name down by the same amount so it
-    // travels with the words; it is cleared the moment the bounce settles.
-    window.addEventListener('scroll', followBounce, { passive: true });
-  }
-
-  function followBounce() {
-    var y = window.scrollY;
-    if (y < 0) {
-      float.style.translate = '0 ' + (-y).toFixed(1) + 'px';
-      float._bounce = true;
-    } else if (float._bounce) {
-      float.style.translate = '';
-      float._bounce = false;
-    }
   }
 
   window.addEventListener('resize', function () {

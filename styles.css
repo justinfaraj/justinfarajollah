@@ -1721,7 +1721,7 @@ html:not(.js) .sms-btn { display: none; }
     width: min(100%, 18rem);
     margin-top: 2.75rem;
   }
-  .hcta-label { grid-area: label; justify-self: center; }
+  .hcta-label { grid-area: label; justify-self: center; translate: 0 -10px; }   /* the words sit a little higher above the circle */
   .hcta-line { grid-area: left; justify-self: end; width: 40px; transform-origin: center; }
   .hcta-btn { grid-area: btn; }
   .hcta-line-r { display: block; grid-area: right; justify-self: start; }
@@ -2291,11 +2291,29 @@ html:not(.anim) .home .nav-brand { visibility: visible; }
 @keyframes dock-show { 0%, 99.5% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes dock-bar  { from { opacity: 0; } to { opacity: 1; } }
 
+/* At the very top the moving copy is hidden and the real heading shows (both
+   at the same spot), so Safari's bounce past the top, which moves the page
+   but not fixed things, carries the heading along with the words. The first
+   pixel of scrolling hands over to the copy. dock-wake and dock-rest do it on
+   the compositor's scroll timeline; .name-rest does it for Engine B. */
+@keyframes dock-wake { from { visibility: hidden; } to { visibility: visible; } }
+@keyframes dock-rest { from { opacity: 1; } to { opacity: 0; } }
+
 .sd .name-float {
-  animation: dock-hide linear both;
-  animation-timeline: scroll(root block);
-  animation-range: 0px var(--dock-d);
+  animation: dock-hide linear both, dock-wake linear both;
+  animation-timeline: scroll(root block), scroll(root block);
+  animation-range: 0px var(--dock-d), 0px 1px;
 }
+.sd.name-morph .hero-name {
+  color: var(--ink);
+  animation: dock-rest linear both;
+  animation-timeline: scroll(root block);
+  animation-range: 0px 1px;
+}
+.sd.name-morph .hero-name .wm-we,
+.td.name-rest.name-morph .hero-name .wm-we { color: rgba(var(--ink-rgb), 0.6); }
+.td.name-rest.name-morph .hero-name { color: var(--ink); }
+.td.name-rest .name-float { visibility: hidden; }
 .sd .name-float .nf-word:nth-child(1) {
   animation: dock-w0 linear both, fadeIn 0.7s ease both;
   animation-timeline: scroll(root block), auto;
