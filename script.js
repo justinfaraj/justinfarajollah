@@ -1112,6 +1112,7 @@
   }
 
   function frame(now) {
+    if (!stringShown() || !near) { raf = 0; reset = true; list.classList.remove('is-pulling'); return; }
     var dt = Math.min(0.032, (now - last) / 1000 || 0.016);
     last = now;
     if (now - lastMove > 60) mouseV = 0;         // a resting mouse plucks nothing
@@ -1120,9 +1121,13 @@
     var mx = mouse ? mouse[0] - o.left : null;   // cursor in the string's coordinates
     var my = mouse ? mouse[1] - o.top : null;
 
-    steps.forEach(function (s) {
+    // measure every circle first, then move things: reading a position right
+    // after moving something forces the page to lay itself out again, so
+    // interleaving the two cost a full layout per step, every frame
+    var rects = steps.map(function (s) { return s.anchor.getBoundingClientRect(); });
+    steps.forEach(function (s, idx) {
       // the circle's centre as drawn, and its resting centre (minus what we added)
-      var r = s.anchor.getBoundingClientRect();
+      var r = rects[idx];
       var cx = r.left + r.width / 2 - o.left, cy = r.top + r.height / 2 - o.top;
       s.rest = { x: cx - s.x, y: cy - s.y };
       var tx = 0, ty = 0;
@@ -1150,8 +1155,27 @@
     else { raf = 0; list.classList.remove('is-pulling'); }
   }
 
+  // the string is shown on wider screens only (phones get the scroll-drawn line
+  // instead, and have no mouse to lean or pluck with); while it isn't on
+  // screen there is nothing to simulate, so nothing runs
+  // (the same breakpoint as .steps-string in styles.css; a media query costs
+  // nothing, unlike asking the page for the svg's boxes, which forces layout)
+  var stringWide = window.matchMedia('(min-width: 861px)');
+  function stringShown() { return !!svg && stringWide.matches; }
+
+  // only while the section is on (or near) the screen: off screen, nobody can
+  // see the string settle, so it waits (and is re-laid straight on return)
+  var near = true;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      near = entries[0].isIntersecting;
+      if (near) wake();
+    }, { rootMargin: '200px 0px' }).observe(section);
+  }
+
   function wake() {
     if (raf) return;
+    if (!stringShown() || !near) { reset = true; return; }   // re-laid straight when it's back
     list.classList.add('is-pulling');
     last = performance.now();
     raf = requestAnimationFrame(frame);
