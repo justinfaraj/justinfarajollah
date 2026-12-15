@@ -376,15 +376,25 @@ a.text-link:focus-visible,
 
 .hero-ticker {
   margin: 0;
-  font-family: var(--serif);
-  font-size: clamp(1.3rem, 2.1vw, 1.75rem);
+  font-family: var(--sans);          /* the side index's font */
+  font-size: clamp(1.1rem, 1.55vw, 1.35rem);
   line-height: 1.3;
-  letter-spacing: -.01em;
+  letter-spacing: .01em;
   color: var(--ink-soft);
 }
 .tk-dot {
+  /* drawn as a small round dot, centred on the words (Jost's bullet glyph
+     sits high and tiny); the character is still there for copy and paste */
   display: inline-block;
-  margin: 0 .55em;
+  width: .26em;
+  height: .26em;
+  margin: 0 .65em;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  color: transparent;                /* hides the glyph; the dot is the background */
+  overflow: hidden;
+  line-height: 0;
+  vertical-align: .22em;
   opacity: .45;
   transition: opacity 500ms ease;
 }
@@ -395,7 +405,14 @@ a.text-link:focus-visible,
    view, and stepped left one at a time: the one leaving fades and blurs out to
    the left as the new one fades and blurs in from the right. The first term in
    view hides its bullet. Only transform, opacity and filter ever change. */
-.js .hero-ticker { position: relative; height: 1.3em; transition: width 800ms var(--ease); }
+/* one easing and one duration for everything that moves, so the row glides
+   as a single piece */
+.js .hero-ticker {
+  --tk-move: 1100ms cubic-bezier(.65, 0, .35, 1);
+  position: relative;
+  height: 1.3em;
+  transition: width var(--tk-move);
+}
 .js .tk-item {
   position: absolute;
   left: 0;
@@ -405,9 +422,9 @@ a.text-link:focus-visible,
   filter: blur(6px);
   will-change: transform, opacity, filter;
   transition:
-    transform 800ms var(--ease),
-    opacity 550ms ease,
-    filter 550ms ease;
+    transform var(--tk-move),
+    opacity 700ms ease,
+    filter 700ms ease;
 }
 .js .tk-item:first-child .tk-dot { display: inline-block; }
 .js .tk-item.is-in { opacity: 1; filter: none; }
@@ -1542,15 +1559,18 @@ html:not(.js) .sms-btn { display: none; }
   --hc-arrow-ink: var(--ink);
   --hc-line-scale: 1;
   --hc-line-opacity: .25;
+  --hc-label-move: 0px;              /* how far the label slides left on hover */
 
   display: inline-flex;
   align-items: center;
-  gap: 16px;
+  gap: 22px;
   color: var(--ink);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
 .hcta-label {
+  transform: translateX(calc(-1 * var(--hc-label-move)));
+  transition: transform 500ms var(--ease), opacity 500ms;
   font-family: var(--serif);
   font-size: 1.35rem;
   line-height: 1;
@@ -1558,7 +1578,7 @@ html:not(.js) .sms-btn { display: none; }
   white-space: nowrap;
 }
 .hcta-line {
-  width: 36px;
+  width: 26px;
   height: 1px;
   background: var(--ink);
   opacity: var(--hc-line-opacity);
@@ -1618,8 +1638,9 @@ html:not(.js) .sms-btn { display: none; }
     --hc-ring-scale: 1.1;
     --hc-arrow-move: 2px;
     --hc-arrow-ink: var(--white);
-    --hc-line-scale: 1.4;
+    --hc-line-scale: 1.35;
     --hc-line-opacity: .6;
+    --hc-label-move: 8px;
   }
   .hcta:hover .hcta-btn::before,
   .hcta:hover .hcta-btn::after { animation: none; }
@@ -1630,8 +1651,9 @@ html:not(.js) .sms-btn { display: none; }
   --hc-ring-scale: 1.1;
   --hc-arrow-move: 2px;
   --hc-arrow-ink: var(--white);
-  --hc-line-scale: 1.4;
+  --hc-line-scale: 1.35;
   --hc-line-opacity: .6;
+  --hc-label-move: 8px;
 }
 .hcta:focus-visible .hcta-btn::before,
 .hcta:focus-visible .hcta-btn::after { animation: none; }

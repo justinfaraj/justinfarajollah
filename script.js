@@ -75,8 +75,7 @@
   var items = Array.prototype.slice.call(el.querySelectorAll('.tk-item'));
   var n = items.length;
   if (n < 2) return;
-  var STEP = 2600;              // ms each set of terms stays put
-  var ENTER_FROM = 48;          // px right of its spot that a new term starts
+  var STEP = 3800;              // ms between steps (the move itself takes 1.1s, in styles.css)
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var start = 0;
   var shown = [];
@@ -101,8 +100,10 @@
     return k;
   }
 
-  // lay out the terms in view; animate = false snaps everything into place
-  function layout(animate) {
+  // lay out the terms in view; animate = false snaps everything into place.
+  // When it steps, every term travels the same distance (the width of the one
+  // leaving) in the same time, so the whole row moves as one.
+  function layout(animate, shift) {
     var k = count();
     var next = [], slots = [], x = 0;
     for (var j = 0; j < k; j++) {
@@ -121,7 +122,7 @@
       s.it.classList.add('tk-jump');
       s.it.classList.remove('is-in');
       s.it.classList.remove('is-lead');
-      place(s.it, s.pos + ENTER_FROM);
+      place(s.it, s.pos + (shift || 0));
     });
     if (arriving.length) {
       void el.offsetWidth;
@@ -139,7 +140,7 @@
       if (next.indexOf(it) >= 0) return;
       it.classList.remove('is-in');
       it.classList.add('is-lead');
-      place(it, -lead(it) - it.offsetWidth * 0.6);
+      place(it, -lead(it) - (shift || it.offsetWidth));
     });
     items.forEach(function (it) {
       if (next.indexOf(it) < 0 && shown.indexOf(it) < 0) it.classList.remove('is-in');
@@ -157,8 +158,10 @@
 
   function tick() {
     if (paused || !onScreen || document.hidden || reduce.matches) return;
+    var leaving = items[start];
+    var shift = leaving.offsetWidth;   // how far the row moves: the leaving term and its bullet
     start = (start + 1) % n;
-    layout(true);
+    layout(true, shift);
   }
 
   layout(false);
