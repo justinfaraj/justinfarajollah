@@ -431,35 +431,24 @@ a.text-link:focus-visible,
 /* a term on its way out stays sharp: the curtain does the blurring */
 .js .tk-item.is-out { opacity: 1; filter: none; transition: transform var(--tk-move); }
 
-/* The left curtain, lined up with the left edge of the logo: right of that
-   line the words are clear; just past it they go behind frosted glass, and a
-   little further the glass turns opaque (the page colour). Each letter is
-   affected only once it crosses the line, never the whole word at once. A
-   leaving term always ends a bullet's width past the line, so it finishes
-   fully hidden. The track is clipped at the curtain's far edge. */
-.tk-curtain { display: none; }
+/* The left edge, lined up with the left edge of the logo: right of that line
+   the words are clear; past it each letter simply fades out as it crosses,
+   never the whole word at once. A leaving term always ends a bullet's width
+   (about 1.5em) past the line, so it finishes fully hidden. */
+/* the track reaches --tk-curtain left of the row (its terms are shifted back by
+   the same amount, so nothing moves), and a mask fades its left end: fully
+   clear at the logo's edge, gone 1.3em further left */
 .js .tk-track {
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(calc(-1 * var(--tk-curtain, 7em)) -50%, 100vw -50%, 100vw 150%, calc(-1 * var(--tk-curtain, 7em)) 150%);
-}
-.js .tk-curtain {
-  display: block;
+  --tk-c: var(--tk-curtain, 2.6em);
   position: absolute;
   top: -.3em;
   bottom: -.3em;
-  right: 100%;
-  width: var(--tk-curtain, 7em);
-  pointer-events: none;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  /* frosted: the blur comes in over the first few pixels past the line... */
-  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 20%);
-  mask-image: linear-gradient(to left, transparent 0, #000 20%);
-  /* ...then the glass turns opaque, before a leaving term's last letter (which
-     stops a bullet's width, about 1.5em, past the line) */
-  background: linear-gradient(to left, rgba(var(--page-bg-rgb), 0) 15%, var(--white) 52%);
+  left: calc(-1 * var(--tk-c));
+  right: -60vw;
+  -webkit-mask-image: linear-gradient(to right, transparent calc(var(--tk-c) - 1.3em), #000 var(--tk-c));
+  mask-image: linear-gradient(to right, transparent calc(var(--tk-c) - 1.3em), #000 var(--tk-c));
 }
+.js .tk-track .tk-item { left: var(--tk-c); top: .3em; }
 .js .tk-item.is-lead .tk-dot { opacity: 0; }
 .js .tk-item.tk-jump { transition: none; }
 
@@ -1230,12 +1219,13 @@ a.text-link:focus-visible,
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
-  animation: lw-ping 2.4s cubic-bezier(.2, .6, .35, 1) 1.2s infinite;
+  animation: lw-ping 5s cubic-bezier(.2, .6, .35, 1) 1.2s infinite;
 }
 .js .lw-trigger::after { animation-delay: 1.6s; }
+/* one pulse every 5s: each ring swells and fades over the first ~1.7s, then rests */
 @keyframes lw-ping {
   0%   { transform: scale(1);    opacity: .45; }
-  70%  { transform: scale(1.85); opacity: 0; }
+  34%  { transform: scale(1.85); opacity: 0; }
   100% { transform: scale(1.85); opacity: 0; }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -1657,7 +1647,7 @@ html:not(.js) .sms-btn { display: none; }
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
-  animation: lw-ping 2.4s cubic-bezier(.2, .6, .35, 1) 1.6s infinite;
+  animation: lw-ping 5s cubic-bezier(.2, .6, .35, 1) 1.6s infinite;
 }
 .js .hcta-btn::after { animation-delay: 2s; }
 
@@ -1699,7 +1689,7 @@ html:not(.js) .sms-btn { display: none; }
   transition-duration: 700ms;
 }
 .hcta.is-clicked .hcta-arrow {
-  transform: translate(60px, -60px) scale(.5);
+  transform: translate(100px, -100px) scale(.5);
   opacity: 0;
   transition-duration: 600ms;
 }
@@ -1753,7 +1743,8 @@ html:not(.js) .sms-btn { display: none; }
 }
 .hc.is-open .hc-wash {
   transform: scale(var(--wk, 30));
-  transition: transform 900ms var(--lw-ease);
+  /* waits a beat so the arrow's flight and the ring's swell are seen first */
+  transition: transform 900ms var(--lw-ease) 350ms;
 }
 .hc-panel {
   position: relative;
@@ -1785,7 +1776,7 @@ html:not(.js) .sms-btn { display: none; }
 .hc.is-open .hc-close {
   opacity: 1;
   transform: none;
-  transition: opacity 400ms 500ms, transform 600ms var(--lw-ease) 500ms, border-color 300ms, background-color 300ms, color 300ms;
+  transition: opacity 400ms 850ms, transform 600ms var(--lw-ease) 850ms, border-color 300ms, background-color 300ms, color 300ms;
 }
 .hc-close:hover,
 .hc-close:focus-visible { border-color: var(--ink); background: var(--ink); color: var(--white); }
@@ -1804,15 +1795,15 @@ html:not(.js) .sms-btn { display: none; }
   transform: translateY(0);
   transition-duration: 500ms;
 }
-.hc.is-open .lw-label { transition-delay: 450ms; }
-.hc.is-open .lw-talk  { transition-delay: 550ms; }
+.hc.is-open .lw-label { transition-delay: 800ms; }
+.hc.is-open .lw-talk  { transition-delay: 900ms; }
 .hc.is-open .lw-book {
   opacity: 1;
   transform: translateY(0) scale(var(--bk-scale));
   transition-duration: 500ms;
-  transition-delay: 500ms;
+  transition-delay: 850ms;
 }
-.hc.is-open .lw-links { transition-delay: 800ms; }
+.hc.is-open .lw-links { transition-delay: 1150ms; }
 @media (min-width: 640px) { .hc .lw-talk { font-size: 2.25rem; } }
 
 /* while it is open the page underneath doesn't scroll */

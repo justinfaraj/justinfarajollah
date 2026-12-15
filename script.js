@@ -76,7 +76,7 @@
   var n = items.length;
   if (n < 2) return;
   var STEP = 3800;              // ms between steps
-  var CURTAIN = 2.6;            // em: clear -> frosted -> opaque happens within this, past the logo's edge
+  var CURTAIN = 2.6;            // em: room kept left of the logo's edge for the fade (styles.css fades the last 1.3em)
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var start = 0;
   var shown = [];
@@ -155,7 +155,7 @@
     // the row's own box spans the terms in view, so it can be hovered (to
     // pause) and its width eases along as terms come and go
     el.style.width = Math.ceil(x) + 'px';
-    // the curtain: CURTAIN wide, starting at the row's left edge (the logo's)
+    // the fade zone left of the row: CURTAIN wide, or less if the screen edge is nearer
     var em = parseFloat(getComputedStyle(el).fontSize);
     var room = el.getBoundingClientRect().left - 2;
     el.style.setProperty('--tk-curtain', Math.max(0, Math.min(room, CURTAIN * em)).toFixed(0) + 'px');
