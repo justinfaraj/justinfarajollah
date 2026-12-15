@@ -1721,7 +1721,7 @@ html:not(.js) .sms-btn { display: none; }
     width: min(100%, 18rem);
     margin-top: 2.75rem;
   }
-  .hcta-label { grid-area: label; justify-self: center; translate: 0 -10px; }   /* the words sit a little higher above the circle */
+  .hcta-label { grid-area: label; justify-self: center; translate: 0 -14px; }   /* the words sit a little higher above the circle */
   .hcta-line { grid-area: left; justify-self: end; width: 40px; transform-origin: center; }
   .hcta-btn { grid-area: btn; }
   .hcta-line-r { display: block; grid-area: right; justify-self: start; }
