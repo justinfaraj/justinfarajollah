@@ -75,7 +75,7 @@
   var items = Array.prototype.slice.call(el.querySelectorAll('.tk-item'));
   var n = items.length;
   if (n < 2) return;
-  var STEP = 3800;              // ms between steps
+  var STEP = 4500;              // ms between steps
   var CURTAIN = 2.6;            // em: room kept left of the logo's edge for the fade (styles.css fades the last 1.3em)
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var start = 0;
@@ -85,10 +85,12 @@
   function place(it, x) { it.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)'; }
   function lead(it) { return it.querySelector('.tk-text').offsetLeft; }   // bullet width before the words
 
-  // how many terms fit: three, unless that would run past the hero's width
+  // how many terms show: three on wider screens, two on phones (and fewer if
+  // even that would run past the hero's width)
+  var phoneQ = window.matchMedia('(max-width: 860px)');
   function count() {
     var room = el.parentNode.clientWidth;
-    var k = Math.min(3, n - 1), w;
+    var k = Math.min(phoneQ.matches ? 2 : 3, n - 1), w;
     while (k > 1) {
       w = 0;
       for (var j = 0; j < k; j++) {
@@ -212,12 +214,30 @@
   // place the button: its circle's centre two thirds of the way from the end
   // of the name to the edge of the screen, level with the middle of the name.
   // Layout offsets only, so the entrance motion can't throw the numbers off.
+  var ticker = document.querySelector('.hero-ticker');
   function place() {
-    if (!wide.matches || !hero || !nameEl) {
-      hero && hero.style.removeProperty('--hcta-x');
-      hero && hero.style.removeProperty('--hcta-y');
+    if (!hero || !nameEl) return;
+    if (!wide.matches) {
+      // phones: centred, with its middle halfway between the bottom of the
+      // ticker and the bottom of the first screen (the hero fills that screen
+      // when motion is on; otherwise it simply follows in the column)
+      hero.style.removeProperty('--hcta-x');
+      var hh = hero.offsetHeight;
+      if (!ticker || hh < window.innerHeight * 0.85) {
+        hero.classList.remove('hcta-placed');
+        hero.style.removeProperty('--hcta-y');
+        return;
+      }
+      // lift it out of the column first (the name and ticker re-centre without
+      // it), then measure where the ticker ended up
+      hero.classList.add('hcta-placed');
+      var hr = hero.getBoundingClientRect();
+      var tb = ticker.getBoundingClientRect().bottom - hr.top;   // ticker bottom, in the hero
+      hh = hero.offsetHeight;
+      hero.style.setProperty('--hcta-y', Math.round((tb + hh) / 2 - cta.offsetHeight / 2) + 'px');
       return;
     }
+    hero.classList.remove('hcta-placed');
     var range = document.createRange();
     range.selectNodeContents(nameEl);
     var text = range.getBoundingClientRect();
@@ -235,6 +255,13 @@
   }
   place();
   window.addEventListener('resize', place);
+  // fonts and the entrance motion change sizes after the first measure
+  window.addEventListener('load', place);
+  if ('ResizeObserver' in window) {
+    var ro = new ResizeObserver(function () { place(); });
+    ro.observe(cta);
+    if (ticker) ro.observe(ticker);
+  }
   if (wide.addEventListener) wide.addEventListener('change', place);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
 
@@ -710,7 +737,7 @@
     // capped so the bar stays slim on wide phones (landscape) and tablets, and
     // always a little smaller than the name in the hero, so it shrinks as it docks
     var heroSize = parseFloat(getComputedStyle(spans[0]).fontSize);
-    size = Math.min(size, 56, heroSize * 0.85);
+    size = Math.min(size, 56, heroSize * 0.75);
     brand.style.fontSize = Math.floor(size * 10) / 10 + 'px';
   }
 

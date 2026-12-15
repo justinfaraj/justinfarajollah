@@ -412,7 +412,7 @@ a.text-link:focus-visible,
 /* one easing and one duration for everything that moves, so the row glides
    as a single piece */
 .js .hero-ticker {
-  --tk-move: 1100ms cubic-bezier(.65, 0, .35, 1);
+  --tk-move: 1300ms cubic-bezier(.65, 0, .35, 1);
   position: relative;
   height: 1.3em;
   transition: width var(--tk-move);
@@ -1723,6 +1723,20 @@ html:not(.js) .sms-btn { display: none; }
   .hcta-line { grid-area: left; justify-self: end; width: 40px; transform-origin: center; }
   .hcta-btn { grid-area: btn; }
   .hcta-line-r { display: block; grid-area: right; justify-self: start; }
+
+  /* placed by script.js: centred, halfway between the ticker and the bottom
+     of the first screen */
+  .hero.hcta-placed { position: relative; }
+  /* with the button out of the column, keep the name and ticker where they
+     sat when it was in it (centred together with it) */
+  .anim .home .hero.hcta-placed { padding-bottom: calc(14svh + 9.5rem); }
+  .hero.hcta-placed .hcta {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--hcta-y);
+    margin: 0 auto;
+  }
 }
 
 @media (min-width: 640px) {
