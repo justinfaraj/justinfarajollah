@@ -428,6 +428,36 @@ a.text-link:focus-visible,
 }
 .js .tk-item:first-child .tk-dot { display: inline-block; }
 .js .tk-item.is-in { opacity: 1; filter: none; }
+/* a term on its way out stays sharp: the curtain does the blurring */
+.js .tk-item.is-out { opacity: 1; filter: none; transition: transform var(--tk-move); }
+
+/* The left curtain: a frosted strip that ends where the row starts. A term
+   sliding out passes behind it and blurs, then fades into the page, the
+   further left it goes. The track is clipped at the curtain's far edge so
+   nothing reappears beyond it. script.js sets the width (--tk-curtain) to fit
+   the space to the left of the row. */
+.tk-curtain { display: none; }
+.js .tk-track {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(calc(-1 * var(--tk-curtain, 7em)) -50%, 100vw -50%, 100vw 150%, calc(-1 * var(--tk-curtain, 7em)) 150%);
+}
+.js .tk-curtain {
+  display: block;
+  position: absolute;
+  top: -.3em;
+  bottom: -.3em;
+  right: 100%;
+  width: var(--tk-curtain, 7em);
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  /* the blur ramps in from the row's edge... */
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 35%);
+  mask-image: linear-gradient(to left, transparent 0, #000 35%);
+  /* ...and the page colour closes over it toward the far side */
+  background: linear-gradient(to left, rgba(var(--page-bg-rgb), 0) 20%, rgba(var(--page-bg-rgb), .75) 70%, var(--white) 100%);
+}
 .js .tk-item.is-lead .tk-dot { opacity: 0; }
 .js .tk-item.tk-jump { transition: none; }
 
@@ -1582,7 +1612,7 @@ html:not(.js) .sms-btn { display: none; }
   height: 1px;
   background: var(--ink);
   opacity: var(--hc-line-opacity);
-  transform-origin: center;          /* grows both ways, stopping short of the label and the circle */
+  transform-origin: 80% 50%;         /* grows mostly to the left, only a little toward the circle */
   transform: scaleX(var(--hc-line-scale));
   transition: transform 500ms var(--ease), opacity 500ms;
 }

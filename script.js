@@ -75,7 +75,9 @@
   var items = Array.prototype.slice.call(el.querySelectorAll('.tk-item'));
   var n = items.length;
   if (n < 2) return;
-  var STEP = 3800;              // ms between steps (the move itself takes 1.1s, in styles.css)
+  var STEP = 3800;              // ms between steps
+  var MOVE_MS = 1100;           // how long a step's move takes (matches --tk-move in styles.css)
+  var CURTAIN_MAX = 9;          // em: widest the left curtain gets
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var start = 0;
   var shown = [];
@@ -135,11 +137,17 @@
       s.it.classList.toggle('is-lead', s.first);
     });
 
-    // whatever was in view and isn't now slides out to the left
+    // whatever was in view and isn't now slides out to the left, behind the
+    // curtain, which blurs and hides it; once it's through, it fades away
     shown.forEach(function (it) {
       if (next.indexOf(it) >= 0) return;
       it.classList.remove('is-in');
       it.classList.add('is-lead');
+      if (animate) {
+        it.classList.add('is-out');
+        clearTimeout(it._out);
+        it._out = setTimeout(function () { it.classList.remove('is-out'); }, MOVE_MS);
+      }
       place(it, -lead(it) - (shift || it.offsetWidth));
     });
     items.forEach(function (it) {
@@ -149,6 +157,10 @@
     // the row's own box spans the terms in view, so it can be hovered (to
     // pause) and its width eases along as terms come and go
     el.style.width = Math.ceil(x) + 'px';
+    // the curtain fills the space to the left of the row, up to CURTAIN_MAX
+    var em = parseFloat(getComputedStyle(el).fontSize);
+    var room = el.getBoundingClientRect().left - 4;
+    el.style.setProperty('--tk-curtain', Math.max(0, Math.min(room, CURTAIN_MAX * em)).toFixed(0) + 'px');
 
     if (!animate) {
       void el.offsetWidth;
