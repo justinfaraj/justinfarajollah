@@ -90,6 +90,12 @@
 * { box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }
+
+/* No visible scrollbar anywhere on the site; the page still scrolls with a
+   wheel, trackpad, touch and the keyboard. (Also means opening the hero
+   contact panel, which locks scrolling, never nudges the page sideways.) */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
 html, body { margin: 0; padding: 0; }
 /* the top bar sits above the theme curtain, so it (and the page behind it)
    changes colour smoothly; everything else switches while hidden under the curtain */
