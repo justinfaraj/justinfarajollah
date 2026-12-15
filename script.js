@@ -63,6 +63,117 @@
   });
 })();
 
+// Home page, hero ticker: what WeHandle does, three terms at a time with
+// bullets between (see .hero-ticker in styles.css). Every STEP ms the row moves
+// left by one term: the first fades and blurs out to the left while the next
+// fades and blurs in from the right. It pauses while hovered, while the page is
+// hidden or scrolled away, and never moves for reduced motion. On narrow
+// screens, if three terms don't fit, it shows two.
+(function () {
+  var el = document.querySelector('.hero-ticker');
+  if (!el) return;
+  var items = Array.prototype.slice.call(el.querySelectorAll('.tk-item'));
+  var n = items.length;
+  if (n < 2) return;
+  var STEP = 2600;              // ms each set of terms stays put
+  var ENTER_FROM = 48;          // px right of its spot that a new term starts
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var start = 0;
+  var shown = [];
+  var paused = false, onScreen = true;
+
+  function place(it, x) { it.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)'; }
+  function lead(it) { return it.querySelector('.tk-text').offsetLeft; }   // bullet width before the words
+
+  // how many terms fit: three, unless that would run past the hero's width
+  function count() {
+    var room = el.parentNode.clientWidth;
+    var k = Math.min(3, n - 1), w;
+    while (k > 1) {
+      w = 0;
+      for (var j = 0; j < k; j++) {
+        var it = items[(start + j) % n];
+        w += it.offsetWidth - (j === 0 ? lead(it) : 0);
+      }
+      if (w <= room) break;
+      k--;
+    }
+    return k;
+  }
+
+  // lay out the terms in view; animate = false snaps everything into place
+  function layout(animate) {
+    var k = count();
+    var next = [], slots = [], x = 0;
+    for (var j = 0; j < k; j++) {
+      var it = items[(start + j) % n];
+      var pos = j === 0 ? -lead(it) : x;   // the first hides its bullet, words start at 0
+      slots.push({ it: it, pos: pos, first: j === 0 });
+      next.push(it);
+      x = pos + it.offsetWidth;
+    }
+
+    if (!animate) items.forEach(function (it) { it.classList.add('tk-jump'); });
+
+    // new arrivals start a little to the right of their spot, faded and blurred
+    var arriving = slots.filter(function (s) { return animate && shown.indexOf(s.it) < 0; });
+    arriving.forEach(function (s) {
+      s.it.classList.add('tk-jump');
+      s.it.classList.remove('is-in');
+      s.it.classList.remove('is-lead');
+      place(s.it, s.pos + ENTER_FROM);
+    });
+    if (arriving.length) {
+      void el.offsetWidth;
+      arriving.forEach(function (s) { s.it.classList.remove('tk-jump'); });
+    }
+
+    slots.forEach(function (s) {
+      place(s.it, s.pos);
+      s.it.classList.add('is-in');
+      s.it.classList.toggle('is-lead', s.first);
+    });
+
+    // whatever was in view and isn't now slides out to the left
+    shown.forEach(function (it) {
+      if (next.indexOf(it) >= 0) return;
+      it.classList.remove('is-in');
+      it.classList.add('is-lead');
+      place(it, -lead(it) - it.offsetWidth * 0.6);
+    });
+    items.forEach(function (it) {
+      if (next.indexOf(it) < 0 && shown.indexOf(it) < 0) it.classList.remove('is-in');
+    });
+    shown = next;
+    // the row's own box spans the terms in view, so it can be hovered (to
+    // pause) and its width eases along as terms come and go
+    el.style.width = Math.ceil(x) + 'px';
+
+    if (!animate) {
+      void el.offsetWidth;
+      items.forEach(function (it) { it.classList.remove('tk-jump'); });
+    }
+  }
+
+  function tick() {
+    if (paused || !onScreen || document.hidden || reduce.matches) return;
+    start = (start + 1) % n;
+    layout(true);
+  }
+
+  layout(false);
+  // the web fonts change every term's width, so lay out again once they're in
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(false); });
+  window.addEventListener('resize', function () { layout(false); });
+
+  setInterval(tick, STEP);
+  el.addEventListener('mouseenter', function () { paused = true; });
+  el.addEventListener('mouseleave', function () { paused = false; });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) { onScreen = entries[0].isIntersecting; }).observe(el);
+  }
+})();
+
 // Home page, hero contact: the round button in the hero (see "HERO CONTACT"
 // in styles.css). On wider screens it is placed to the right of the name,
 // about two thirds of the way to the edge of the screen. A click washes the
