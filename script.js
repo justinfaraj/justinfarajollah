@@ -707,8 +707,10 @@
     all.selectNodeContents(brand);
     var natural = all.getBoundingClientRect().width;
     var size = parseFloat(getComputedStyle(brand).fontSize) * avail / natural;
-    // capped so the bar stays slim on wide phones (landscape) and tablets
-    size = Math.min(size, 56);
+    // capped so the bar stays slim on wide phones (landscape) and tablets, and
+    // always a little smaller than the name in the hero, so it shrinks as it docks
+    var heroSize = parseFloat(getComputedStyle(spans[0]).fontSize);
+    size = Math.min(size, 56, heroSize * 0.85);
     brand.style.fontSize = Math.floor(size * 10) / 10 + 'px';
   }
 

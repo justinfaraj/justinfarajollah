@@ -346,6 +346,10 @@ a.text-link:focus-visible,
    under .photo-pin). The portrait does not move with the page. */
 
 .story {
+  /* the hero ticker's track reaches well past the right edge (room for terms
+     coming in); clip it here so it never widens the page. clip, not hidden:
+     it makes no scroll box, so nothing sticky or measured inside changes */
+  overflow-x: clip;
   max-width: 76rem;
   margin: 0 auto;
   padding: 0 2rem;
@@ -1696,6 +1700,31 @@ html:not(.js) .sms-btn { display: none; }
 .hcta.is-clicked .hcta-btn::before,
 .hcta.is-clicked .hcta-btn::after { animation: none; }
 
+/* the second line (right of the circle) is for phones only */
+.hcta-line-r { display: none; }
+
+/* Phones: "Get started." sits centred above the circle, with a short line on
+   each side of it, and the group is centred in the hero. */
+@media (max-width: 860px) {
+  .hcta {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas:
+      "label label label"
+      "left  btn   right";
+    align-items: center;
+    column-gap: 18px;
+    row-gap: 16px;
+    align-self: center;
+    width: min(100%, 18rem);
+    margin-top: 2.75rem;
+  }
+  .hcta-label { grid-area: label; justify-self: center; }
+  .hcta-line { grid-area: left; justify-self: end; width: 40px; transform-origin: center; }
+  .hcta-btn { grid-area: btn; }
+  .hcta-line-r { display: block; grid-area: right; justify-self: start; }
+}
+
 @media (min-width: 640px) {
   .hcta { --hc-size: 80px; }
   .hcta-arrow { width: 28px; height: 28px; }
@@ -2224,6 +2253,7 @@ html:not(.anim) .home .nav-brand { visibility: visible; }
   .anim .home .hero {
     min-height: 100svh;
     padding-top: 4.75rem;
+    padding-bottom: 14svh;           /* lifts the name, the ticker and the button a little */
   }
 }
 
