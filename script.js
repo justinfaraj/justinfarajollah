@@ -63,6 +63,121 @@
   });
 })();
 
+// Home page, hero contact: the round button in the hero (see "HERO CONTACT"
+// in styles.css). On wider screens it is placed to the right of the name,
+// about two thirds of the way to the edge of the screen. A click washes the
+// whole page out from the button and brings in the "Let's talk" panel; the
+// close button, Esc or the browser's back button run it backwards and put
+// focus back on the button. Without JS the button is a link to the contact
+// page.
+(function () {
+  var cta = document.getElementById('hcta');
+  var hc = document.getElementById('hc-overlay');
+  if (!cta || !hc) return;
+  var root = document.documentElement;
+  var hero = cta.closest('.hero');
+  var nameEl = document.getElementById('hero-name');
+  var btn = cta.querySelector('.hcta-btn');
+  var wash = hc.querySelector('.hc-wash');
+  var talk = document.getElementById('hc-talk');
+  var closeBtn = hc.querySelector('.hc-close');
+  var wide = window.matchMedia('(min-width: 861px)');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var CLOSE_MS = 800;
+  var open = false, pushed = false, timer = 0, hiddenSibs = [];
+
+  // place the button: its circle's centre two thirds of the way from the end
+  // of the name to the edge of the screen, level with the middle of the name.
+  // Layout offsets only, so the entrance motion can't throw the numbers off.
+  function place() {
+    if (!wide.matches || !hero || !nameEl) {
+      hero && hero.style.removeProperty('--hcta-x');
+      hero && hero.style.removeProperty('--hcta-y');
+      return;
+    }
+    var range = document.createRange();
+    range.selectNodeContents(nameEl);
+    var text = range.getBoundingClientRect();
+    var h = hero.getBoundingClientRect();
+    var vw = root.clientWidth;
+    var cx = text.right + (vw - text.right) * 2 / 3;      // viewport x of the circle's centre
+    var cy = text.top + text.height / 2;
+    var r = btn.offsetWidth / 2;
+    var left = cx - h.left - (cta.offsetWidth - r);
+    var top = cy - h.top - cta.offsetHeight / 2;
+    // never let it run off the right edge of the screen
+    left = Math.min(left, vw - h.left - cta.offsetWidth - 24);
+    hero.style.setProperty('--hcta-x', Math.round(left) + 'px');
+    hero.style.setProperty('--hcta-y', Math.round(top) + 'px');
+  }
+  place();
+  window.addEventListener('resize', place);
+  if (wide.addEventListener) wide.addEventListener('change', place);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+
+  function setInert(on) {
+    if (on) {
+      hiddenSibs = Array.prototype.filter.call(document.body.children, function (el) {
+        return el !== hc && !el.hasAttribute('inert') && el.tagName !== 'SCRIPT';
+      });
+      hiddenSibs.forEach(function (el) { el.setAttribute('inert', ''); });
+    } else {
+      hiddenSibs.forEach(function (el) { el.removeAttribute('inert'); });
+      hiddenSibs = [];
+    }
+  }
+
+  function show(e) {
+    if (e) e.preventDefault();
+    if (open) return;
+    open = true;
+    clearTimeout(timer);
+    // the wash starts as a disc exactly over the button and grows until it
+    // reaches the farthest corner of the screen
+    var b = btn.getBoundingClientRect();
+    var cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    var w = root.clientWidth, h = window.innerHeight;
+    var far = Math.max(Math.hypot(cx, cy), Math.hypot(w - cx, cy), Math.hypot(cx, h - cy), Math.hypot(w - cx, h - cy));
+    wash.style.setProperty('--wx', cx + 'px');
+    wash.style.setProperty('--wy', cy + 'px');
+    wash.style.setProperty('--ws', b.width + 'px');
+    wash.style.setProperty('--wk', ((far * 2) / b.width + 0.5).toFixed(2));
+
+    cta.classList.add('is-clicked');
+    hc.hidden = false;
+    root.classList.add('hc-lock');
+    setInert(true);
+    void hc.offsetWidth;                 // so the opening transitions start from the closed state
+    hc.classList.add('is-open');
+    talk.focus({ preventScroll: true });
+    try { history.pushState({ hc: true }, ''); pushed = true; } catch (err) { pushed = false; }
+  }
+
+  function hide(fromHistory) {
+    if (!open) return;
+    open = false;
+    hc.classList.remove('is-open');
+    cta.classList.remove('is-clicked');
+    setInert(false);
+    cta.focus({ preventScroll: true });
+    timer = setTimeout(function () {
+      hc.hidden = true;
+      root.classList.remove('hc-lock');
+    }, reduce.matches ? 0 : CLOSE_MS);
+    // closed with the button or Esc: take back the history entry we added
+    if (!fromHistory && pushed) { pushed = false; history.back(); }
+  }
+
+  cta.addEventListener('click', show);
+  closeBtn.addEventListener('click', function () { hide(false); });
+  document.addEventListener('keydown', function (e) {
+    if (open && e.key === 'Escape') { e.preventDefault(); hide(false); }
+  });
+  window.addEventListener('popstate', function () {
+    if (open) { pushed = false; hide(true); }
+  });
+})();
+
 // Contact page: "Let's work together" (see styles.css). Clicking the headline,
 // or the round button under it, fades the first view out and brings in the
 // "Let's talk" panel. Ported from a 21st.dev React component: the numbers are

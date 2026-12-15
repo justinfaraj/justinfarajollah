@@ -1482,6 +1482,249 @@ html:not(.js) .sms-btn { display: none; }
 
 .back-link { text-align: center; margin: 3rem 0 0; }
 
+/* ---------- HERO CONTACT: the round button in the hero, and the panel it
+   opens over the whole page (script.js, "hero contact") ----------
+   The button is the contact page's (ring, arrow, radar ping, hover fill) with
+   a label and a short line. Without JS it is a link to the contact page. */
+
+.hcta {
+  --hc-size: 64px;
+  --hc-ring-line: var(--rule);
+  --hc-ring-fill: transparent;
+  --hc-ring-scale: 1;
+  --hc-arrow-move: 0px;
+  --hc-arrow-ink: var(--ink);
+  --hc-line-scale: 1;
+  --hc-line-opacity: .25;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.hcta-label {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  line-height: 1;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+.hcta-line {
+  width: 36px;
+  height: 1px;
+  background: var(--ink);
+  opacity: var(--hc-line-opacity);
+  transform-origin: left;            /* grows toward the circle, tucking under it */
+  transform: scaleX(var(--hc-line-scale));
+  transition: transform 500ms var(--ease), opacity 500ms;
+}
+.hcta-btn {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--hc-size);
+  height: var(--hc-size);
+  border-radius: 50%;
+}
+.hcta-ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--hc-ring-line);
+  border-radius: 50%;
+  background: var(--hc-ring-fill);
+  transform: scale(var(--hc-ring-scale));
+  transition: border-color 500ms ease-out, background-color 500ms ease-out, transform 500ms ease-out, opacity 500ms ease-out;
+}
+.hcta-arrow {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  color: var(--hc-arrow-ink);
+  transform: translate(var(--hc-arrow-move), calc(-1 * var(--hc-arrow-move)));
+  transition: transform 500ms var(--ease), color 500ms var(--ease), opacity 500ms var(--ease);
+}
+.hcta:focus-visible { outline: none; }
+.hcta:focus-visible .hcta-btn { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+/* the same radar ping as the contact page, so it reads as the thing to press */
+.js .hcta-btn::before,
+.js .hcta-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: lw-ping 2.4s cubic-bezier(.2, .6, .35, 1) 1.6s infinite;
+}
+.js .hcta-btn::after { animation-delay: 2s; }
+
+/* hover (mouse) and keyboard focus: the circle fills, the arrow nudges out,
+   the line draws toward the circle */
+@media (hover: hover) and (pointer: fine) {
+  .hcta:hover {
+    --hc-ring-line: var(--ink);
+    --hc-ring-fill: var(--ink);
+    --hc-ring-scale: 1.1;
+    --hc-arrow-move: 2px;
+    --hc-arrow-ink: var(--white);
+    --hc-line-scale: 1.5;
+    --hc-line-opacity: .6;
+  }
+  .hcta:hover .hcta-btn::before,
+  .hcta:hover .hcta-btn::after { animation: none; }
+}
+.hcta:focus-visible {
+  --hc-ring-line: var(--ink);
+  --hc-ring-fill: var(--ink);
+  --hc-ring-scale: 1.1;
+  --hc-arrow-move: 2px;
+  --hc-arrow-ink: var(--white);
+  --hc-line-scale: 1.5;
+  --hc-line-opacity: .6;
+}
+.hcta:focus-visible .hcta-btn::before,
+.hcta:focus-visible .hcta-btn::after { animation: none; }
+
+/* clicked: the contact page's send-off (ring swells and fades, arrow flies) */
+.hcta.is-clicked .hcta-ring {
+  border-color: var(--ink);
+  background: transparent;
+  transform: scale(3);
+  opacity: 0;
+  transition-duration: 700ms;
+}
+.hcta.is-clicked .hcta-arrow {
+  transform: translate(60px, -60px) scale(.5);
+  opacity: 0;
+  transition-duration: 600ms;
+}
+.hcta.is-clicked .hcta-btn::before,
+.hcta.is-clicked .hcta-btn::after { animation: none; }
+
+@media (min-width: 640px) {
+  .hcta { --hc-size: 80px; }
+  .hcta-arrow { width: 28px; height: 28px; }
+}
+
+/* wider screens: script.js places it right of the name (about two thirds of
+   the way to the edge of the screen), so it leaves the column's flow */
+@media (min-width: 861px) {
+  .hero { position: relative; }
+  .js .hero .hcta {
+    position: absolute;
+    left: var(--hcta-x, 62%);
+    top: var(--hcta-y, 30%);
+  }
+}
+
+/* The panel over the page. The wash is a disc the size of the button, at the
+   button, that grows until it covers the screen (script.js sets where it
+   starts and how far it grows). The content then rises in, a beat apart, as
+   on the contact page. Closing runs it all backwards. */
+.hc {
+  --lw-ease: cubic-bezier(.16, 1, .3, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 300;                      /* above the top bar, the moving name and the theme button */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.hc[hidden] { display: none; }
+.hc-wash {
+  position: fixed;
+  left: var(--wx, 50%);
+  top: var(--wy, 50%);
+  width: var(--ws, 80px);
+  height: var(--ws, 80px);
+  margin: calc(var(--ws, 80px) / -2) 0 0 calc(var(--ws, 80px) / -2);
+  border-radius: 50%;
+  background: var(--white);
+  transform: scale(1);
+  will-change: transform;
+  /* closing: shrinks back into the button once the content has gone */
+  transition: transform 650ms cubic-bezier(.65, 0, .35, 1) 150ms;
+}
+.hc.is-open .hc-wash {
+  transform: scale(var(--wk, 30));
+  transition: transform 900ms var(--lw-ease);
+}
+.hc-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  text-align: center;
+}
+.hc-close {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0;
+  transform: rotate(-90deg) scale(.8);
+  transition: opacity 200ms, transform 300ms var(--ease), border-color 300ms, background-color 300ms, color 300ms;
+}
+.hc-close svg { width: 18px; height: 18px; }
+.hc.is-open .hc-close {
+  opacity: 1;
+  transform: none;
+  transition: opacity 400ms 500ms, transform 600ms var(--lw-ease) 500ms, border-color 300ms, background-color 300ms, color 300ms;
+}
+.hc-close:hover,
+.hc-close:focus-visible { border-color: var(--ink); background: var(--ink); color: var(--white); }
+.hc-close:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* the panel's parts start hidden (.js .lw-label etc. above); closing hides
+   them quickly, opening brings them in after the wash */
+.hc .lw-label,
+.hc .lw-talk,
+.hc .lw-links,
+.hc .lw-book { transition-duration: 200ms; transition-delay: 0s; }
+.hc.is-open .lw-label,
+.hc.is-open .lw-talk,
+.hc.is-open .lw-links {
+  opacity: 1;
+  transform: translateY(0);
+  transition-duration: 500ms;
+}
+.hc.is-open .lw-label { transition-delay: 450ms; }
+.hc.is-open .lw-talk  { transition-delay: 550ms; }
+.hc.is-open .lw-book {
+  opacity: 1;
+  transform: translateY(0) scale(var(--bk-scale));
+  transition-duration: 500ms;
+  transition-delay: 500ms;
+}
+.hc.is-open .lw-links { transition-delay: 800ms; }
+@media (min-width: 640px) { .hc .lw-talk { font-size: 2.25rem; } }
+
+/* while it is open the page underneath doesn't scroll */
+html.hc-lock { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hc-wash, .hc.is-open .hc-wash,
+  .hc-close, .hc.is-open .hc-close,
+  .hc .lw-label, .hc .lw-talk, .hc .lw-links, .hc .lw-book { transition: none !important; }
+  .js .hcta-btn::before, .js .hcta-btn::after { animation: none; }
+}
+
 /* ---------- 404 PAGE ----------
    Fills the screen under the nav: a large serif 404 with the hero's short
    rule, then three stone cards to useful places (the same card as "What I
@@ -1917,6 +2160,7 @@ html:not(.anim) .home .nav-brand { visibility: visible; }
 .anim .hero-tagline    { animation: rise 500ms var(--ease) 0.26s backwards; }
 .anim .hero-rule       { transform-origin: left; animation: draw 500ms var(--ease) 0.32s backwards; }
 .anim .hero .btn       { animation: rise 500ms var(--ease) 0.38s backwards; }
+.anim .hero .hcta      { animation: rise 500ms var(--ease) 0.38s backwards; }
 
 .anim .reveal {
   opacity: 0;
