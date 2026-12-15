@@ -693,6 +693,18 @@ a.text-link:focus-visible,
 }
 .steps-cta { text-align: center; margin: 3rem 0 0; }
 
+/* On wider screens "How it works" fills at least one screen (under the top
+   bar), with its content centred in it, so it never reads as a short strip. */
+@media (min-width: 861px) {
+  #process {
+    min-height: calc(100vh - var(--nav-h));
+    min-height: calc(100svh - var(--nav-h));
+    display: flex;
+    align-items: center;
+  }
+  #process > .section-inner { width: 100%; }
+}
+
 /* ---------- RECENT WORK: stacking cards ----------
    Ported from a 21st.dev React + GSAP component (its behaviour and numbers,
    not its code). Each project is one card, and the card is the link itself.
