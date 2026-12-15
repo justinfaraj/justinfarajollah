@@ -1,3 +1,21 @@
+// "Skip to content" (every page): moves keyboard focus to the main content
+// without putting #main in the address, so it never ends up in history or in
+// the address bar's suggestions. Anyone who arrives on an old #main link gets
+// it quietly removed.
+(function () {
+  if (location.hash === '#main' && history.replaceState) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  var link = document.querySelector('.skip-link');
+  var main = document.getElementById('main');
+  if (!link || !main) return;
+  link.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+    main.focus();
+  });
+})();
+
 // Contact details. The phone number and the email address never appear in the
 // HTML: both are put together from pieces here, and only when someone clicks.
 // Phones get "Text me" (opens the text app with a message typed); desktops,

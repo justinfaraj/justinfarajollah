@@ -136,6 +136,8 @@ img { max-width: 100%; }
   border-radius: 8px;
 }
 .skip-link:focus { top: 1rem; }
+/* the skip link focuses <main>; it is a landing spot, not a control, so no ring */
+main:focus { outline: none; }
 
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(12px); }
