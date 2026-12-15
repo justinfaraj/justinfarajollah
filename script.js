@@ -202,7 +202,6 @@
   var hero = cta.closest('.hero');
   var nameEl = document.getElementById('hero-name');
   var btn = cta.querySelector('.hcta-btn');
-  var wash = hc.querySelector('.hc-wash');
   var talk = document.getElementById('hc-talk');
   var closeBtn = hc.querySelector('.hc-close');
   var wide = window.matchMedia('(min-width: 861px)');
@@ -262,10 +261,15 @@
     var cx = b.left + b.width / 2, cy = b.top + b.height / 2;
     var w = root.clientWidth, h = window.innerHeight;
     var far = Math.max(Math.hypot(cx, cy), Math.hypot(w - cx, cy), Math.hypot(cx, h - cy), Math.hypot(w - cx, h - cy));
-    wash.style.setProperty('--wx', cx + 'px');
-    wash.style.setProperty('--wy', cy + 'px');
-    wash.style.setProperty('--ws', b.width + 'px');
-    wash.style.setProperty('--wk', ((far * 2) / b.width + 0.5).toFixed(2));
+    hc.style.setProperty('--wx', cx + 'px');
+    hc.style.setProperty('--wy', cy + 'px');
+    hc.style.setProperty('--ws', b.width + 'px');
+    hc.style.setProperty('--wk', ((far * 2) / b.width + 0.5).toFixed(2));
+    // the send-off on top of the wash starts as the button looked when clicked
+    var filled = cta.matches(':hover') || cta.matches(':focus-visible');
+    hc.style.setProperty('--echo-fill', filled ? 'var(--ink)' : 'transparent');
+    hc.style.setProperty('--echo-ink', filled ? 'var(--white)' : 'var(--ink)');
+    hc.style.setProperty('--echo-arrow', cta.querySelector('.hcta-arrow').getBoundingClientRect().width + 'px');
 
     cta.classList.add('is-clicked');
     hc.hidden = false;

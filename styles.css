@@ -437,7 +437,7 @@ a.text-link:focus-visible,
    (about 1.5em) past the line, so it finishes fully hidden. */
 /* the track reaches --tk-curtain left of the row (its terms are shifted back by
    the same amount, so nothing moves), and a mask fades its left end: fully
-   clear at the logo's edge, gone 1.3em further left */
+   clear at the logo's edge, gone .7em further left */
 .js .tk-track {
   --tk-c: var(--tk-curtain, 2.6em);
   position: absolute;
@@ -445,8 +445,8 @@ a.text-link:focus-visible,
   bottom: -.3em;
   left: calc(-1 * var(--tk-c));
   right: -60vw;
-  -webkit-mask-image: linear-gradient(to right, transparent calc(var(--tk-c) - 1.3em), #000 var(--tk-c));
-  mask-image: linear-gradient(to right, transparent calc(var(--tk-c) - 1.3em), #000 var(--tk-c));
+  -webkit-mask-image: linear-gradient(to right, transparent calc(var(--tk-c) - .7em), #000 var(--tk-c));
+  mask-image: linear-gradient(to right, transparent calc(var(--tk-c) - .7em), #000 var(--tk-c));
 }
 .js .tk-track .tk-item { left: var(--tk-c); top: .3em; }
 .js .tk-item.is-lead .tk-dot { opacity: 0; }
@@ -1219,13 +1219,13 @@ a.text-link:focus-visible,
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
-  animation: lw-ping 5s cubic-bezier(.2, .6, .35, 1) 1.2s infinite;
+  animation: lw-ping 6s cubic-bezier(.2, .6, .35, 1) 1.2s infinite;
 }
 .js .lw-trigger::after { animation-delay: 1.6s; }
-/* one pulse every 5s: each ring swells and fades over the first ~1.7s, then rests */
+/* one pulse every 6s: each ring swells and fades over the first ~1.7s, then rests */
 @keyframes lw-ping {
   0%   { transform: scale(1);    opacity: .45; }
-  34%  { transform: scale(1.85); opacity: 0; }
+  28%  { transform: scale(1.85); opacity: 0; }
   100% { transform: scale(1.85); opacity: 0; }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -1647,7 +1647,7 @@ html:not(.js) .sms-btn { display: none; }
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
-  animation: lw-ping 5s cubic-bezier(.2, .6, .35, 1) 1.6s infinite;
+  animation: lw-ping 6s cubic-bezier(.2, .6, .35, 1) 1.6s infinite;
 }
 .js .hcta-btn::after { animation-delay: 2s; }
 
@@ -1743,9 +1743,45 @@ html:not(.js) .sms-btn { display: none; }
 }
 .hc.is-open .hc-wash {
   transform: scale(var(--wk, 30));
-  /* waits a beat so the arrow's flight and the ring's swell are seen first */
-  transition: transform 900ms var(--lw-ease) 350ms;
+  transition: transform 900ms var(--lw-ease);
 }
+/* The button's send-off, drawn on top of the wash so it plays in front of it:
+   a copy of the ring and arrow, exactly over the button, that swells and fades
+   (ring) and flies off up and right (arrow) as the wash grows behind it. It
+   starts as the button looked when clicked (filled, if hovered). */
+.hc-echo {
+  position: fixed;
+  left: var(--wx, 50%);
+  top: var(--wy, 50%);
+  width: var(--ws, 80px);
+  height: var(--ws, 80px);
+  margin: calc(var(--ws, 80px) / -2) 0 0 calc(var(--ws, 80px) / -2);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+}
+.hc.is-open .hc-echo { opacity: 1; }
+.hc-echo-ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--echo-fill, transparent);
+  transition: transform 700ms ease-out, opacity 700ms ease-out, background-color 500ms ease-out;
+}
+.hc-echo-arrow {
+  position: relative;
+  width: var(--echo-arrow, 28px);
+  height: var(--echo-arrow, 28px);
+  color: var(--echo-ink, var(--ink));
+  /* a softer launch than the button's own, and it stays visible a beat longer,
+     so the flight reads clearly over the wash */
+  transition: transform 750ms cubic-bezier(.3, .75, .35, 1), opacity 450ms ease-in 250ms, color 300ms;
+}
+.hc.is-open .hc-echo-ring { transform: scale(3); opacity: 0; background-color: transparent; }
+.hc.is-open .hc-echo-arrow { transform: translate(100px, -100px) scale(.5); opacity: 0; color: var(--ink); }
+
 .hc-panel {
   position: relative;
   display: flex;
@@ -1776,7 +1812,7 @@ html:not(.js) .sms-btn { display: none; }
 .hc.is-open .hc-close {
   opacity: 1;
   transform: none;
-  transition: opacity 400ms 850ms, transform 600ms var(--lw-ease) 850ms, border-color 300ms, background-color 300ms, color 300ms;
+  transition: opacity 400ms 500ms, transform 600ms var(--lw-ease) 500ms, border-color 300ms, background-color 300ms, color 300ms;
 }
 .hc-close:hover,
 .hc-close:focus-visible { border-color: var(--ink); background: var(--ink); color: var(--white); }
@@ -1795,15 +1831,15 @@ html:not(.js) .sms-btn { display: none; }
   transform: translateY(0);
   transition-duration: 500ms;
 }
-.hc.is-open .lw-label { transition-delay: 800ms; }
-.hc.is-open .lw-talk  { transition-delay: 900ms; }
+.hc.is-open .lw-label { transition-delay: 450ms; }
+.hc.is-open .lw-talk  { transition-delay: 550ms; }
 .hc.is-open .lw-book {
   opacity: 1;
   transform: translateY(0) scale(var(--bk-scale));
   transition-duration: 500ms;
-  transition-delay: 850ms;
+  transition-delay: 500ms;
 }
-.hc.is-open .lw-links { transition-delay: 1150ms; }
+.hc.is-open .lw-links { transition-delay: 800ms; }
 @media (min-width: 640px) { .hc .lw-talk { font-size: 2.25rem; } }
 
 /* while it is open the page underneath doesn't scroll */
@@ -1812,6 +1848,7 @@ html.hc-lock { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .hc-wash, .hc.is-open .hc-wash,
   .hc-close, .hc.is-open .hc-close,
+  .hc-echo-ring, .hc-echo-arrow,
   .hc .lw-label, .hc .lw-talk, .hc .lw-links, .hc .lw-book { transition: none !important; }
   .js .hcta-btn::before, .js .hcta-btn::after { animation: none; }
 }
