@@ -709,6 +709,10 @@ a.text-link:focus-visible,
   line-height: 1.4;
   color: var(--deal-card-mute);
 }
+/* phones (one card across): the description a little larger and wider */
+@media (max-width: 639px) {
+  .deal-card p { max-width: 88%; font-size: max(0.9rem, 3.3cqw); }
+}
 /* the same face filled with the light, shown through a soft round mask from the top right */
 .deal-card .deal-tint {
   --fill: 0;

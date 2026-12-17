@@ -418,7 +418,7 @@
   var LENGTH = 3.2;        // section height, in screens (more is slower)
   var COLUMNS = 2;
   var ASPECT = 0.6;        // card height as a share of its width (phones: PHONE_ASPECT)
-  var PHONE_ASPECT = 0.72;
+  var PHONE_ASPECT = 0.62;
   var HEADROOM = 0.16, FOOTROOM = 0.12;   // share of the screen kept free above and below the grid
 
   var cards = Array.prototype.slice.call(sec.querySelectorAll('.service-card'));
