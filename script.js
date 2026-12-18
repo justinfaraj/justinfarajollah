@@ -266,8 +266,10 @@
     var r = btn.offsetWidth / 2;
     var left = cx - h.left - (cta.offsetWidth - r);
     var top = cy - h.top - cta.offsetHeight / 2;
-    // never let it run off the right edge of the screen
-    left = Math.min(left, vw - h.left - cta.offsetWidth - 24);
+    // never past the right edge of the content column (on very wide screens the
+    // two-thirds point is beyond it, and the column clips what sticks out),
+    // nor off the screen
+    left = Math.min(left, hero.clientWidth - cta.offsetWidth - 8, vw - h.left - cta.offsetWidth - 24);
     hero.style.setProperty('--hcta-x', Math.round(left) + 'px');
     hero.style.setProperty('--hcta-y', Math.round(top) + 'px');
   }
